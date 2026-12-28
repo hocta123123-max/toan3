@@ -53,7 +53,7 @@ const Dong = (() => {
   async function dong() {
     clearTimeout(hen); den = 0; if (ban) { them = true; return false; } ban = true; them = false; if (!mat) bao('đang lưu…');
     try { let xong = false; for (let i = 0; i < 6 && !xong; i++) xong = await luot(); lui = 5000; mat = false; bao('đã lưu', 'ok'); lai = !xong || them; return true; }
-    catch { mat = true; bao(loi === 'ma' ? 'link này không đúng, chưa lưu được' : 'chờ mạng, đang lưu trên máy', 'cho'); lai = false; clearTimeout(hen); hen = setTimeout(dong, loi === 'ma' ? 600000 : lui); lui = Math.min(lui * 2, 120000); return false; }
+    catch { mat = true; bao(loi === 'ma' ? 'link này không đúng, chưa lưu được' : 'chờ mạng, tạm lưu trên máy', 'cho'); lai = false; clearTimeout(hen); hen = setTimeout(dong, loi === 'ma' ? 600000 : lui); lui = Math.min(lui * 2, 120000); return false; }
     finally { ban = false; if (lai) sau(3000); }
   }
   // hẹn gửi; đã có hẹn sớm hơn thì giữ hẹn đó

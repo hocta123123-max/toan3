@@ -2,11 +2,11 @@
 // Trang vẽ chữ ở rất nhiều chỗ, nên thay vì nhớ gọi hàm ở từng nơi, ta theo dõi trang và dán mọi chữ mới hiện ra:
 // dấu cách trong số và công thức đổi thành dấu cách không ngắt dòng. Dòng nào dài quá khung thì thu chữ nhỏ lại cho vừa.
 const GLUE = (() => {
-  const NUM = '(?:\\d{1,3}(?: \\d{3})+(?!\\d)|\\d+)', UNIT = '(?:cm²|cm|dm|mm|km|m|nghìn|trăm|chục|đơn vị|ô vuông|ô|que|giờ|cạnh)(?![\\p{L}²:])';
+  const NUM = '(?:\\d{1,3}(?: \\d{3})+(?!\\d)|\\d+)', UNIT = '(?:cm²|cm|dm|mm|km|kg|ml|m|lít|nghìn|trăm|chục|đơn vị|ô vuông|ô|que|giờ|cạnh|viên|bước chân|g)(?![\\p{L}²:])';
   const WORD = '(?:(?:độ dài |số đo )?(?:một )?cạnh(?! hình)|(?:chiều )?(?:dài|rộng)|(?:chu vi|diện tích|cạnh)(?: hình (?:vuông|chữ nhật))?)(?!\\p{L})';
   const ATOM = `\\(*(?:${NUM}(?: ${UNIT})?|\\?|[\uE000\uE001](?: ${UNIT})?|[IVX]+(?!\\p{L})|${WORD})\\)*`;
   const OP = '(?: ?[+−×=<>\uE001] ?| : )';
-  const RE = new RegExp(`(?<![\\p{L}\\d])${ATOM}(?:${OP}${ATOM})+(?: \\((?:cm²|cm|dm|mm|km|m|kg|g|ô|que tính|que|giọt|điểm)\\))?|(?:${NUM}|\uE000) ${UNIT}|${NUM}|dấu [<>=]`, 'giu');
+  const RE = new RegExp(`(?<![\\p{L}\\d])${ATOM}(?:${OP}${ATOM})+(?: \\((?:cm²|dư \\d+|[\\p{L}-]+(?: [\\p{L}-]+)?)\\))?|(?:${NUM}|\uE000) ${UNIT}|${NUM}|dấu [<>=]`, 'giu');
   const SKIP = 'svg,script,style,textarea,input', BOX = '.end,.bub,.fb>div,.hintbox,.opts button,.rulebox,.tpl,.it,.zl,.ask p,.act,.panel';
   const inner = e => { const s = getComputedStyle(e); return e.clientWidth - parseFloat(s.paddingLeft) - parseFloat(s.paddingRight); };
   // khung chữ chứa một mẩu chữ: đi lên qua các thẻ cùng dòng như <b>, <span>

@@ -8,7 +8,7 @@ const VOICE = {
   text(s, num = n => n <= 10000 ? readNum(n) || 'không' : String(n)) {
     const N = n => ` ${num(+n)} `, SO = { I: 'i', V: 'vê', X: 'ích' };
     const AB = { A: 'a', B: 'bê', C: 'xê', D: 'dê', E: 'e', G: 'gờ', H: 'hát', K: 'ca', L: 'lờ', M: 'mờ', N: 'nờ', O: 'o', P: 'pê', Q: 'quy' };
-    return s.replace(/[\u00a0\t]/g, ' ').replace(/\s*\n+\s*/g, '. ').replace(/(\d) (?=\d{3}(?!\d))/g, '$1').replace(/cm²/g, 'xăng-ti-mét vuông').replace(/(?<!\p{L})cm(?!\p{L})/gu, 'xăng-ti-mét').replace(/(?<!\p{L})dm(?!\p{L})/gu, 'đề-xi-mét').replace(/(\d) ?m(?!\p{L})/gu, '$1 mét')
+    return s.replace(/[\u00a0\t]/g, ' ').replace(/\s*\n+\s*/g, '. ').replace(/(\d) (?=\d{3}(?!\d))/g, '$1').replace(/cm²/g, 'xăng-ti-mét vuông').replace(/(?<!\p{L})cm(?!\p{L})/gu, 'xăng-ti-mét').replace(/(?<!\p{L})dm(?!\p{L})/gu, 'đề-xi-mét').replace(/(?<!\p{L})ml(?!\p{L})/gu, 'mi-li-lít').replace(/(?<!\p{L})kg(?!\p{L})/gu, 'ki-lô-gam').replace(/(?<!\p{L})km(?!\p{L})/gu, 'ki-lô-mét').replace(/(\d) ?g(?!\p{L})/gu, '$1 gam').replace(/(\d) ?m(?!\p{L})/gu, '$1 mét')
       .replace(/(?<!\p{L})[A-EGHK-Q]+(?!\p{L})/gu, r => [...r].map(c => AB[c]).join(' '))
       .replace(/ : /g, ' chia ').replace(/(?<!\p{L})[IVX]+(?!\p{L})/gu, r => SO[r] || (ROM.includes(r) ? N(ROM.indexOf(r)) : [...r].map(c => SO[c]).join(' '))).replace(/\d+/g, N)
       .replace(/</g, ' bé hơn ').replace(/>/g, ' lớn hơn ').replace(/=/g, ' bằng ').replace(/\+/g, ' cộng ').replace(/−/g, ' trừ ').replace(/×/g, ' nhân ').replace(/["“”()…]/g, ' ').replace(/\s+/g, ' ').replace(/ (?=[.,!?;:])/g, '').replace(/([.!?])(?:\s*\.)+/g, '$1').trim();

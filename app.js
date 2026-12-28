@@ -23,7 +23,7 @@ function giveSticker() { if (S.stk >= STICK.length) return; S.stk++; save(); con
 window.onRight = first => { if (!first) return streak = 0; streak++; S.pts++; S.xu++; save(); if (S.pts % EVERY === 0) giveSticker(); return streak; };
 window.onWrong = () => { streak = 0; Dong?.sai(); };
 const PARTS = [['nho', 'Nhớ lại'], ['hoc', 'Xem cách làm'], ['tap', 'Luyện tập'], ['choi', 'Trò chơi']];
-const CHUDE = [[8, 'Các số đến 10\u00a0000'], [9, 'Chu vi, diện tích một số hình phẳng']];
+const CHUDE = [[8, 'Các số đến 10\u00a0000'], [9, 'Chu vi, diện tích một số hình phẳng'], [10, 'Cộng, trừ, nhân, chia trong phạm vi 10\u00a0000']];
 // Bài dài (có phan) chia thành từng phần nhỏ: xem cách làm phần nào thì luyện ngay phần đó
 const seen = (l, i) => !!st(l.id).ph?.[i], tab = (l, k, t) => l.phan ? { hoc: 'Học từng phần', tap: 'Ôn tập' }[k] || t : t;
 const nextPh = l => l.phan.findIndex((_, i) => !seen(l, i) || !st(l.id).d2[i]);
@@ -34,12 +34,17 @@ function hearts() { if (matchMedia('(prefers-reduced-motion: reduce)').matches) 
 
 function home() {
   document.title = 'Toán 3 cùng Mây và Bơ'; const n = nextLesson(), tot = LESSONS.reduce((s, l) => s + st(l.id).game, 0);
-  main.innerHTML = `<section class="hero">${heroArt()}<div class="ht"><h1>Toán 3 cùng Mây và Bơ</h1><p>Toán lớp 3, tập hai. Đang có chủ đề 8 và chủ đề 9.</p><a class="go" href="#${n.id}-${nextPart(n)}">${tot || st(n.id).nho ? 'Học tiếp' : 'Bắt đầu'} bài ${n.so}</a><a class="ghostb" href="#tiem">Tiệm thời trang</a></div></section>
+  main.innerHTML = `<section class="hero">${heroArt()}<div class="ht"><h1>Toán 3 cùng Mây và Bơ</h1><p>Toán lớp 3, tập hai. Đang có chủ đề 8, 9 và 10.</p><a class="go" href="#${n.id}-${nextPart(n)}">${tot || st(n.id).nho ? 'Học tiếp' : 'Bắt đầu'} bài ${n.so}</a><a class="ghostb" href="#tiem">Tiệm thời trang</a></div></section>
   ${CHUDE.map(([cd, ten]) => `<section class="band"><h2>Chủ đề ${cd}: ${ten}</h2><div class="stops">${LESSONS.filter(l => l.cd === cd).map(l => { const s = st(l.id), k = learned(l); return `<a class="stop ${l === n ? 'now' : ''}" href="#${l.id}"><svg viewBox="0 -14 140 178" class="pet" aria-hidden="true">${stopArt(l.id)}</svg><div><small>Bài ${l.so}</small><h3>${l.ten}</h3><p>${l.game.ten}</p><div class="bar" role="img" aria-label="Đã vững ${k} trên ${l.dang.length} dạng"><i style="width:${l.dang.reduce((a, _, i) => a + (s.d2[i] || 0), 0) / l.dang.length / MASTER * 100}%"></i></div><p class="mini"><span>Vững ${k}/${l.dang.length} dạng bài</span>${stars(s.game)}</p></div></a>`; }).join('')}</div></section>`).join('')}
   <section class="band album"><h2>Bộ sưu tập sticker</h2><p>${S.stk < STICK.length ? `Bạn có ${S.stk} trên ${STICK.length} sticker. Đúng ngay lần đầu thêm ${EVERY - S.pts % EVERY} câu nữa là có sticker mới. Chơi xong mỗi trò cũng được tặng một cái.` : 'Bạn đã sưu tập đủ tất cả sticker!'}</p><div class="stks">${STICK.map((x, i) => i < S.stk ? `<figure>${sticker(i)}<figcaption>${x[0]}</figcaption></figure>` : '<figure class="lock"><span>?</span></figure>').join('')}</div></section>
   <section class="band ward"><div class="me">${cat('mung')}${capy('mung')}</div><div><h2>Tiệm thời trang</h2><p>Dùng xu để đổi váy áo, mũ, kính và cánh cho Mây và Bơ. Bạn đã có ${S.own.length} trên ${Object.keys(WEAR).length} món.</p><div class="row left0">${coins()}<a class="go" href="#tiem">Vào tiệm</a></div></div></section><p class="cre">Giọng đọc: Piper, giọng VAIS1000 (CC BY 4.0)</p>`;
 }
 const stopArt = id => ({
+  b54: `${catArt({ head: 'murom' }, 'mung')}<g transform="translate(38 100) scale(.58)">${baoLua(4827).replace(/<\/?svg[^>]*>/g, '')}</g>`,
+  b55: `${capyArt('mung', { back: 'balonui' })}<g transform="translate(26 104)"><path d="M0 48 30 0 54 32 64 18 88 48z" fill="#9fb7e8" stroke="#4a1f3d" stroke-width="2.500"/><path d="M30 0 20 16l10-4 9 6 3-4z" fill="#fff"/></g>`,
+  b56: `${catArt({ head: 'muthuyen' }, 'mung')}<g transform="translate(26 112)"><rect x="16" y="-10" width="26" height="18" fill="#ffd06b"/><rect x="44" y="-10" width="26" height="18" fill="#94dccd"/><path d="M0 8H88L74 36H14z" fill="#d6266f"/>${T(44, 23, '× 3', 'font-size="18" font-weight="800" fill="#fff"')}</g>`,
+  b57: `${capyArt('mung')}<g transform="translate(36 102) scale(.56)">${hopK('6 408', ': 2').replace(/<\/?svg[^>]*>/g, '')}</g>`,
+  b58: `${catArt({ head: 'antenna' }, 'mung')}<g transform="translate(40 98) scale(.54)">${robot().replace(/<\/?svg[^>]*>/g, '')}</g>`,
   b45: `${capyArt()}<g transform="translate(34 112)"><rect width="72" height="40" rx="6" fill="#ff8fb8"/><rect width="72" height="12" rx="6" fill="#fff"/>${T(36, 27, '1 000', 'font-size="18" font-weight="800" fill="#4a1f3d"')}</g>`,
   b46: `${catArt('', 'mung')}<g transform="translate(70 104)"><circle r="17" fill="#ffab3d"/>${T(0, 1, '&gt;', 'font-size="22" font-weight="800" fill="#4a1f3d"')}</g>`,
   b47: `${catArt('kinh')}<g transform="translate(36 110)"><rect width="68" height="40" rx="8" fill="#8fd6c9"/>${T(34, 21, 'XIV', 'font-size="22" font-weight="800" fill="#4a1f3d"')}</g>`,
@@ -147,6 +152,8 @@ function vTap(l) {
 }
 // Tranh bìa của mỗi trò chơi
 const COVER = {
+  b54: () => `<div class="cover">${friend('gau')}${baoLua(2729)}${baoLua(4827)}${demen()}</div>`, b55: () => `<div class="cover">${friend('tho')}${bienNui(3143)}${friend('ech')}</div>`, b56: () => `<div class="cover">${friend('heo')}${sung(1225, 'thùng')}${sung(3050, 'lít', '#94dccd')}</div>`,
+  b57: () => `<div class="cover">${friend('ga')}${hopK(1275)}${hopK(425, 'viên', '#94dccd')}${friend('gau')}</div>`, b58: () => `<div class="cover">${robot('fr')}${theV('4 300 g')}${robot('fr')}</div>`,
   b45: () => `<div class="cover">${[3, 2, 1, 0].map(thing).join('')}</div>`, b46: () => `<div class="cover">${croc('R')}${yuzu}</div>`, b47: () => `<div class="cover">${castle()}</div>`,
   b48: () => `<div class="wagons"><svg viewBox="0 0 104 92" class="eng" aria-hidden="true">${engine}</svg>${['tho', 'gau', 'ech', 'heo'].map(k => `<i>${friend(k)}</i>`).join('')}</div>`, b50: () => `<div class="solp cov">${pg(STAR, times(10, () => ''), { c: '#ffe08a' })}</div>`, b51: () => `<div class="cover">${friend('ech')}<span class="solp cov">${paper(4, 3, [{ c: box(3, 2, .5, .5), col: '#f0476a' }])}</span>${friend('ga')}</div>`, b53: () => `<div class="cover">${ant()}${lady()}${ant('fr queen')}${lady()}</div>`,
   b52: () => `<div class="cover">${ant()}${shroom()}${ant('fr', '#8a6fc9')}${shroom('#ff9d2e')}</div>`, b49: () => `<div class="cover">${LOST[0][1]()}${['ga', 'truc', 'heo'].map(k => friend(k)).join('')}</div>`,

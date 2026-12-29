@@ -1,5 +1,5 @@
 // Dùng chung cho chủ đề 10: đặt tính rồi tính (cộng, trừ, nhân, chia), tính nhẩm, bài toán có lời văn, khung trò chơi nhiều chặng.
-// Lời từng bước viết đúng như trong sách: "9 cộng 7 bằng 16, viết 6 nhớ 1."
+// Lời từng bước theo cách các em được dạy ở lớp: "2 cộng 2 bằng 4, nhớ 1 là 5, viết 5." và "3 nhớ 1 là 4; 4 trừ 4 bằng 0, viết 0."
 const DAU = o => o === '-' ? '−' : o;
 const HG = ['đơn vị', 'chục', 'trăm', 'nghìn'];
 function trace(op, a, b) {
@@ -9,13 +9,12 @@ function trace(op, a, b) {
     const x = A[i], y = B[i], last = i === S - 1; let say, d, nc = 0;
     if (op === '+') {
       const s = (x ?? 0) + (y ?? 0) + c; nc = !last && s > 9 ? 1 : 0; d = nc ? s - 10 : s; const end = `, viết ${d}${nc ? ' nhớ 1' : ''}.`, z = x ?? y;
-      say = x === undefined || y === undefined ? c ? `${z} thêm 1 bằng ${s}${end}` : `Hạ ${z}, viết ${z}.` : c ? `${x} thêm 1 bằng ${x + 1}; ${x + 1} cộng ${y} bằng ${s}${end}` : `${x} cộng ${y} bằng ${s}${end}`;
+      say = x === undefined || y === undefined ? c ? `${z} thêm 1 bằng ${s}${end}` : `Hạ ${z}, viết ${z}.` : c ? `${x} cộng ${y} bằng ${x + y}, nhớ 1 là ${s}${end}` : `${x} cộng ${y} bằng ${s}${end}`;
     } else if (op === '-') {
-      const viet = v => last && !v && i ? '.' : `, viết ${v}${nc ? ' nhớ 1' : ''}.`; let t = x, pre = '';
-      if (c) { if (!x) { t = 9; nc = 1; pre = '0 không trừ được 1, lấy 10 trừ 1 bằng 9'; } else { t = x - 1; pre = `${x} trừ 1 bằng ${t}`; } }
-      if (y === undefined) { d = t; say = c ? pre + viet(d) : `Hạ ${x}, viết ${x}.`; }
-      else if (t < y) { nc = 1; d = t + 10 - y; say = `${pre ? pre + '; ' : ''}${t} không trừ được ${y}, lấy ${t + 10} trừ ${y} bằng ${d}${viet(d)}`; }
-      else { d = t - y; say = `${pre ? pre + '; ' : ''}${t} trừ ${y} bằng ${d}${viet(d)}`; }
+      const viet = v => last && !v && i ? '.' : `, viết ${v}${nc ? ' nhớ 1' : ''}.`, z = (y ?? 0) + c, pre = c && y !== undefined ? `${y} nhớ 1 là ${z}; ` : '';
+      if (y === undefined && !c) { d = x; say = `Hạ ${x}, viết ${x}.`; }
+      else if (x < z) { nc = 1; d = x + 10 - z; say = `${pre}${x} không trừ được ${z}, lấy ${x + 10} trừ ${z} bằng ${d}${viet(d)}`; }
+      else { d = x - z; say = `${pre}${x} trừ ${z} bằng ${d}${viet(d)}`; }
     } else {
       const p = b * x, s = p + c; nc = last ? 0 : Math.floor(s / 10); d = last ? s : s % 10;
       say = `${b} nhân ${x} bằng ${p}${c ? `, thêm ${c} bằng ${s}` : ''}, viết ${d}${nc ? ` nhớ ${nc}` : ''}.`;
@@ -29,7 +28,7 @@ function traceDiv(a, b) {
   for (; i < D.length; i++) {
     if (prev !== null) cur = prev * 10 + D[i];
     const q = Math.floor(cur / b), r = cur - q * b;
-    st.push({ i, cur, q, r, say: `${prev === null ? '' : prev ? `Hạ ${D[i]}, được ${cur}; ` : `Hạ ${D[i]}; `}${cur} chia ${b} được ${q}, viết ${q}. ${q} nhân ${b} bằng ${q * b}; ${cur} trừ ${q * b} bằng ${r}.` }); prev = r;
+    st.push({ i, cur, q, r, say: `${prev === null ? '' : prev ? `Hạ ${D[i]}, được ${cur}; ` : `Hạ ${D[i]}; `}${cur} chia ${b} được ${q}, viết ${q}. ${q} nhân ${b} bằng ${q * b}; ${cur} trừ ${q * b} bằng ${r}, viết ${r}.` }); prev = r;
   }
   return { op: ':', a, b, D, st, res: Math.floor(a / b), rem: a % b };
 }
@@ -37,8 +36,8 @@ const pt = t => `${f(t.a)} ${DAU(t.op)} ${f(t.b)}`, kq = t => f(t.res) + (t.rem 
 const buoc = t => t.st.map(s => `<span class="lg">${s.say}</span>`).join('') + `<span class="lg pt"><b>${pt(t)} = ${kq(t)}</b></span>`;
 // Phép tính theo cột. kieu: 'cham' chạm từng cột để hiện kết quả; 'trong' ô trống ở kết quả; 'du' hiện đủ.
 // an: các chữ số bị giấu, ví dụ { a: [0], r: [1, 2] } (vị trí tính từ hàng đơn vị); som: số bước đã làm sẵn
-function cot(t, kieu = 'du', { an, som = 0, res = t.res } = {}) {
-  if (t.op === ':') return chia(t, kieu, som);
+function cot(t, kieu = 'du', { an, som = 0, res = t.res, ha } = {}) {
+  if (t.op === ':') return chia(t, kieu, som, ha);
   const n = t.st.length, W1 = Math.max(t.W, String(res).length), g = (v, c, k) => { const s = String(v), d = s[s.length - 1 - c]; return d === undefined ? '' : an?.[k]?.includes(c) ? `[[${d}]]` : d; };
   const col = c => {
     const s = Math.min(c, n - 1), nho = c && c < n ? t.st[c - 1].nho : 0, d = g(res, c, 'r'), hien = kieu === 'du' || s < som;
@@ -46,11 +45,12 @@ function cot(t, kieu = 'du', { an, som = 0, res = t.res } = {}) {
     const cham = kieu === 'cham' && c < n;
     return `<${cham ? `button type="button" data-tap="${c}" aria-label="Hàng ${HG[c]}"` : 'div'} class="cc${c % 3 === 2 && c < W1 - 1 ? ' g' : ''}"><u>${nho && !an && kieu !== 'trong' ? (hien || c - 1 < som ? nho : `<em data-s="${c - 1}">${nho}</em>`) : ''}</u><i>${g(t.a, c, 'a')}</i><i>${g(t.b, c, 'b')}</i><b>${r}</b></${cham ? 'button' : 'div'}>`;
   };
-  return `<div class="cot"><div class="cs">${DAU(t.op)}</div>${times(W1, j => col(W1 - 1 - j)).join('')}</div>`;
+  return `<div class="cot${t.op === '-' ? ' tru' : ''}"><div class="cs">${DAU(t.op)}</div>${times(W1, j => col(W1 - 1 - j)).join('')}</div>`;
 }
-function chia(t, kieu, som = 0) {
+// ha: học sinh tự hạ chữ số tiếp theo (thêm ô trống cho chữ số được hạ)
+function chia(t, kieu, som = 0, ha = 0) {
   const n = t.D.length, num = (v, k) => kieu === 'du' || k < som ? v : kieu === 'trong' ? `[[${v}]]` : `<em data-s="${k}">${v}</em>`;
-  const row = (s, k) => `<div>${times(n, i => `<i>${i === s.i ? num(s.r, k) : i === s.i + 1 ? (kieu === 'cham' ? `<em class="ha" data-s="${k + 1}">${t.D[i]}</em>` : `<span class="ha">${t.D[i]}</span>`) : ''}</i>`).join('')}</div>`;
+  const row = (s, k) => `<div>${times(n, i => `<i>${i === s.i ? num(s.r, k) : i === s.i + 1 ? (kieu === 'cham' ? `<em class="ha" data-s="${k + 1}">${t.D[i]}</em>` : `<span class="ha">${ha && k >= som ? `[[${t.D[i]}]]` : t.D[i]}</span>`) : ''}</i>`).join('')}</div>`;
   return `<div class="chia"><div class="cl"><div>${t.D.map(d => `<i>${d}</i>`).join('')}</div>${t.st.map(row).join('')}</div><div class="cr"><div>${t.b}</div><div class="th">${t.st.map((s, k) => kieu === 'cham' ? `<button type="button" data-tap="${k}" aria-label="Chữ số thứ ${k + 1} của thương">${num(s.q, k)}</button>` : `<i>${num(s.q, k)}</i>`).join('')}</div></div></div>`;
 }
 // ---- Kiểu câu hỏi 'dt': gõ từng chữ số vào đúng cột; con trỏ tự nhảy theo thứ tự tính ----
@@ -69,16 +69,17 @@ const HD = {
   '+': 'Viết hai số sao cho các chữ số cùng một hàng thẳng cột với nhau.|Cộng từ phải sang trái, bắt đầu từ hàng đơn vị.|Cộng được từ 10 trở lên thì viết chữ số hàng đơn vị và nhớ 1 sang cột bên trái.',
   '-': 'Viết hai số sao cho các chữ số cùng một hàng thẳng cột với nhau.|Trừ từ phải sang trái, bắt đầu từ hàng đơn vị.|Không trừ được thì lấy thêm 10 để trừ, rồi nhớ 1 sang cột bên trái.',
   '×': 'Nhân lần lượt từ phải sang trái, bắt đầu từ hàng đơn vị.|Nhân được từ 10 trở lên thì viết chữ số hàng đơn vị, nhớ chữ số hàng chục.|Nhân xong cột tiếp theo mới thêm số đã nhớ.',
-  ':': 'Chia từ trái sang phải. Chữ số đầu bé hơn số chia thì lấy hai chữ số.|Mỗi lượt có ba việc: chia, nhân, trừ. Rồi hạ chữ số tiếp theo.|Số bị chia ở lượt đó bé hơn số chia thì viết 0 ở thương.',
+  ':': 'Chia từ trái sang phải. Chữ số đầu bé hơn số chia thì lấy hai chữ số.|Mỗi lượt: chia, viết vào thương; nhân rồi trừ nhẩm, chỉ viết số còn lại. Rồi hạ chữ số tiếp theo.|Số bị chia ở lượt đó bé hơn số chia thì viết 0 ở thương.',
+  ha: 'Chia lượt đầu, viết chữ số vào thương. Nhân rồi trừ nhẩm, chỉ viết số còn lại.|Hạ chữ số tiếp theo của số bị chia xuống bên cạnh số còn lại.|Lấy số vừa ghép được chia tiếp, làm như thế đến khi hạ hết các chữ số.',
 };
 // Thứ tự điền của phép chia: chữ số của thương, rồi số dư của lượt đó
-const dtQ = (op, a, b, ask, o = {}) => { const t = trace(op, a, b), n = t.st.length; return { t: 'dt', ask: ask || 'Tính.', tpl: cot(t, 'trong'), ord: op === ':' ? times(n * 2, i => i % 2 ? (i - 1) / 2 : n + i / 2) : undefined, sig: `${a}${op}${b}`, hint: HD[op], hp: () => `<div class="dtw nho1">${cot(t, 'trong', { som: 1 }).replace(/\[\[\d\]\]/g, '<s>?</s>')}</div><p>${t.st[0].say}</p>`, why: buoc(t), ...o }; };
-const datQ = (op, a, b) => dtQ(op, a, b, `Đặt tính rồi tính: <span class="nb"><b>${f(a)} ${DAU(op)} ${f(b)}</b></span>`);
+const dtQ = (op, a, b, ask, o = {}) => { const t = trace(op, a, b), n = t.st.length, L = o.ha ? 2 * n - 1 : n; return { t: 'dt', ask: ask || 'Tính.', tpl: cot(t, 'trong', { ha: o.ha }), ord: op !== ':' ? undefined : o.ha ? times(n, k => [L + k, 2 * k, 2 * k + 1]).flat().slice(0, -1) : times(n * 2, i => i % 2 ? (i - 1) / 2 : n + i / 2), sig: `${a}${op}${b}`, hint: HD[op], hp: () => `<div class="dtw nho1">${cot(t, 'trong', { som: 1, ha: o.ha }).replace(/\[\[\d\]\]/g, '<s>?</s>')}</div><p>${t.st[0].say}</p>`, why: buoc(t), ...o }; };
+const datQ = (op, a, b) => dtQ(op, a, b, `Đặt tính rồi tính: <span class="nb"><b>${f(a)} ${DAU(op)} ${f(b)}</b></span>${op === ':' ? '. Bạn tự hạ từng chữ số nhé!' : ''}`, op === ':' ? { ha: 1, hint: HD.ha } : {});
 // Tìm chữ số thích hợp: giấu vài chữ số của phép tính
 const soQ = (op, a, b, an, o) => { const t = trace(op, a, b); return { t: 'dt', ask: 'Tìm chữ số thích hợp cho mỗi ô trống.', tpl: cot(t, 'du', { an }), sig: `so${a}${op}${b}`, why: buoc(t), ...o }; };
 const dungsai = (op, a, b, sai) => { const t = trace(op, a, b), ok = Math.random() < .5, r = ok ? t.res : sai; return tf(`Bơ tính <b>${f(a)} ${DAU(op)} ${f(b)}</b> như thế này. Đúng hay sai?`, ok, { pic: `<div class="dtw">${cot(t, 'du', { res: r })}</div>`, sig: `ds${a}${op}${b}${ok}`, hint: HD[op] + '|Tính lại rồi so với kết quả của Bơ.', why: buoc(t) }); };
 // Chọn cách đặt tính đúng: chữ số cùng hàng phải thẳng cột
-const thangQ = (op, a, b) => { const o = k => `<span class="mc"><u>${DAU(op)}</u><span>${f(a)}</span><span style="right:${k}ch">${f(b)}</span></span>`, d = String(a).length - String(b).length; return ch(`Đặt tính để tính <b>${f(a)} ${DAU(op)} ${f(b)}</b>. Cách viết nào đúng?`, o(0), d > 1 ? [o(1.05), o(2.1)] : [o(1.05), o(-1.05)], { sig: `dat${a}${op}${b}`, hint: 'Chữ số hàng đơn vị phải thẳng cột với chữ số hàng đơn vị.|Rồi kiểm tra tiếp hàng chục, hàng trăm.', why: `Viết ${f(b)} dưới ${f(a)}, chữ số hàng đơn vị thẳng cột với chữ số hàng đơn vị, hàng chục thẳng cột với hàng chục.` }); };
+const thangQ = (op, a, b) => { const W = [3, 2, 1, 0, -1], hang = (n, k) => W.map(c => `<i${c === 2 ? ' class="g"' : ''}>${[...String(n)].reverse()[c - k] ?? ''}</i>`).join(''), o = k => `<span class="mc"><em>${DAU(op)}</em><span>${hang(a, 0)}${hang(b, k)}</span></span>`, d = String(a).length - String(b).length; return ch(`Đặt tính để tính <b>${f(a)} ${DAU(op)} ${f(b)}</b>. Cách viết nào đúng?`, o(0), d > 1 ? [o(1), o(2)] : [o(1), o(-1)], { sig: `dat${a}${op}${b}`, hint: 'Chữ số hàng đơn vị phải thẳng cột với chữ số hàng đơn vị.|Rồi kiểm tra tiếp hàng chục, hàng trăm.', why: `Viết ${f(b)} dưới ${f(a)}, chữ số hàng đơn vị thẳng cột với chữ số hàng đơn vị, hàng chục thẳng cột với hàng chục.` }); };
 // ---- Sinh số ----
 const loc = (g, ok) => { for (let i = 0; i < 4000; i++) { const x = g(); if (ok(x)) return x; } return g(); };
 const nhoL = (op, a, b) => trace(op, a, b).st.map(s => s.nho ? 1 : 0).join('');
@@ -132,7 +133,7 @@ const vTinh = (op, a0, b0, loi, dung, skin = '') => () => {
       const buocK = () => op === ':' ? Math.floor(k / 2) : Math.min(k, n - 1), mark = () => L.forEach((e, i) => e.classList.toggle('cur', i === k)); mark();
       a.all('.the button').forEach(b => b.onclick = () => {
         if (a.busy) return; const e = L[k], s = t.st[buocK()].say; if (b.dataset.n !== e.dataset.a) return a.sai(b, `Chưa đúng. ${s}`);
-        e.textContent = e.dataset.a; e.classList.add('co'); snd('tap'); k++; if (k === L.length) { mark(); return a.dung(`<b>${pt(t)} = ${kq(t)}</b>. ${dung}`); } mark(); a.say(op === ':' && k % 2 ? `Viết ${e.dataset.a} vào thương. Bây giờ nhân ngược lại rồi trừ: còn dư mấy?` : s);
+        e.textContent = e.dataset.a; e.classList.add('co'); snd('tap'); k++; if (k === L.length) { mark(); return a.dung(`<b>${pt(t)} = ${kq(t)}</b>. ${dung}`); } mark(); a.say(op === ':' && k % 2 ? `Viết ${e.dataset.a} vào thương. Bây giờ nhân rồi trừ nhẩm: còn lại mấy?` : s);
       });
     } };
 };

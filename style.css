@@ -312,3 +312,4 @@ em[data-s]{font-style:normal;opacity:0;transition:opacity .25s}em[data-s].sh{opa
 @media(max-width:640px){.bten{font-size:16px;padding:7px 12px}.bbien{font-size:21px;padding:7px 18px 9px}.nut>span:last-child{font-size:17px;padding:5px 9px}.bduoi{gap:7px}.bduoi .go{font-size:21px;padding:8px 18px}.bduoi .ghostb{font-size:18px;padding:8px 13px}.bduoi a span{display:none}}
 @media(prefers-reduced-motion:reduce){.nut.goi::before,.bsao,.theb[open]{animation:none}}
 @media(max-height:480px){.theb{padding:14px 20px;font-size:19px}.theb .pet{display:none}.theb h2{padding:0 44px;font-size:25px}.theb .stars{margin:2px 0}.theb .star{width:26px}.cot2{margin-top:10px;grid-auto-flow:column}.cot2 button{font-size:19px;padding:8px 12px}}
+@media(max-height:480px){.theb p{padding-right:30px}.dongx{right:6px;top:6px;width:44px;height:44px}}

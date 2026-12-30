@@ -24,7 +24,7 @@ const may = matchMedia('(prefers-reduced-motion: reduce)');
 
 // Tính chỗ đứng của từng bài theo bề rộng màn hình: điện thoại đi zíc zắc, màn rộng đi hình chữ S
 function xepBanDo(W) {
-  const hep = W < 640, Wc = Math.min(W, 1240), x0 = (W - Wc) / 2, N = [], hang = [], bien = [], RH = hep ? 196 : 300; let u = hep ? 40 : 30, dao = false;
+  const hep = W < 640, Wc = Math.min(W, 1240), x0 = (W - Wc) / 2, N = [], hang = [], bien = [], RH = hep ? 196 : 300; let u = hep ? 110 : 116, dao = false;
   for (const [cd, ten] of CHUDE) {
     bien.push({ cd, ten, u: u + (hep ? 34 : 40) }); u += hep ? 212 : 224; const L = LESSONS.filter(l => l.cd === cd);
     for (let i = 0; i < L.length;) {

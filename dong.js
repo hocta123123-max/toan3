@@ -6,19 +6,26 @@ const Dong = (() => {
   const K = 'toan3-gui-' + em, chep = x => JSON.parse(JSON.stringify(x)), CHUNG = ['xu', 'pts', 'stk'];
   const ma = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
   // phần đi theo từng em; nhạc, tiếng, ngày đêm và danh sách câu gần đây là của từng máy
-  const phan = s => chep({ xu: s.xu || 0, pts: s.pts || 0, stk: s.stk || 0, own: s.own, fit: s.fit, b: s.b });
+  const phan = s => chep({ xu: s.xu || 0, pts: s.pts || 0, stk: s.stk || 0, own: s.own, fit: s.fit, b: s.b, ...(s.lan ? { lan: s.lan } : {}) });
   const TRONG = { xu: 0, pts: 0, stk: 0, own: [], fit: { cat: {}, capy: {} }, b: {} };
   let M = { ten: '', rev: 0, goc: TRONG, cho: null, viec: [], dang: null };
   try { M = { ...M, ...JSON.parse(localStorage.getItem(K) || '{}') }; } catch { /* dùng trạng thái mới */ }
+  // Người lớn yêu cầu xoá để học lại: XOA (xoa.js) ghi [dấu của mã, lần xoá]. Mỗi máy tự xoá sạch phần cũ một lần khi mở.
+  // Lần xoá của máy nằm ở M.lan, không dựa vào S.lan vì trang bản cũ có thể đã chép S.lan từ bảng về
+  const KEY = 'toan3-em-' + em, dau = [...em].reduce((h, c) => Math.imul(h ^ c.charCodeAt(0), 16777619) >>> 0, 2166136261).toString(36), LAN = (window.XOA || []).find(x => x[0] === dau)?.[1] || 0;
+  // thay hết tiến độ trên máy bằng s, chỉ giữ cài đặt nhạc, tiếng, ngày đêm
+  const thay = (s, lan, rev) => { const { mode, mute, music } = JSON.parse(localStorage.getItem(KEY) || '{}'); localStorage.setItem(KEY, JSON.stringify({ mode, mute, music, ...s, lan })); M = { ten: M.ten, rev, goc: s, cho: null, viec: [], dang: null, lan }; localStorage.setItem(K, JSON.stringify(M)); };
+  if (LAN > (M.lan || 0)) try { thay(chep(TRONG), LAN, M.rev); } catch { /* máy chặn lưu */ }
   const giu = () => { try { localStorage.setItem(K, JSON.stringify(M)); } catch { /* máy chặn lưu */ } };
   const giong = (a, b) => JSON.stringify(a) === JSON.stringify(b);
   // goc: bản đã lên bảng lần trước; may: bản trên máy này; bang: bản mới nhất trên bảng
   function gop(goc, may, bang) {
-    const lon = (a = {}, b = {}) => { const r = { ...a }; for (const k in b) r[k] = Math.max(r[k] || 0, b[k] || 0); return r; }, r = chep(bang);
+    const lon = (a = {}, b = {}) => { const r = { ...a }; for (const k in b) r[k] = Math.max(r[k] || 0, b[k] || 0); return r; }, r = chep(bang), xl = M.lan || 0;
     for (const k of CHUNG) r[k] = Math.max(0, (bang[k] || 0) + (may[k] || 0) - (goc[k] || 0));
     r.stk = Math.min(STICK.length, r.stk); r.own = [...new Set([...bang.own, ...may.own])];
     r.fit = giong(may.fit, goc.fit) ? bang.fit : may.fit;
     for (const [id, x] of Object.entries(may.b)) { const y = r.b[id] || {}; r.b[id] = { ...lon({ nho: y.nho, hoc: y.hoc, game: y.game }, { nho: x.nho, hoc: x.hoc, game: x.game }), d2: lon(y.d2, x.d2), ...(x.ph || y.ph ? { ph: lon(y.ph, x.ph) } : {}) }; }
+    delete r.lan; if (xl) r.lan = xl;
     return chep(r);
   }
   const chu = s => String(s || '').replace(/\s+/g, ' ').trim().slice(0, 300), html = h => { const t = document.createElement('template'); t.innerHTML = String(h || '').replace(/<(p|br|li|span class="lg)/g, ' <$1'); return chu(t.content.textContent); };
@@ -40,8 +47,10 @@ const Dong = (() => {
     if (r.loi) { loi = r.loi; throw Error(r.loi); }
     loi = ''; M.ten = r.ten; if (M.cho && r.nhan?.includes(M.cho.id)) len();
     if (r.s !== undefined) { // bảng có bản khác với bản máy này biết
+      if ((r.s?.lan || 0) > (M.lan || 0)) { thay(r.s, r.s.lan, r.rev); location.reload(); return true; } // máy khác đã xoá để học lại
+      const cu = (r.s?.lan || 0) < (M.lan || 0); // bảng còn bản trước lần xoá, hoặc vừa bị một trang bản cũ ghi lên
       if (M.cho) { M.viec = [...M.cho.viec, ...M.viec]; M.cho = null; }
-      const bang = { ...TRONG, ...r.s }, moi = gop(r.s ? M.goc : TRONG, phan(S), bang), doi = !giong(moi, phan(S));
+      const bang = { ...TRONG, ...(cu ? {} : r.s) }, moi = gop(r.s && !cu ? M.goc : TRONG, phan(S), bang), doi = !giong(moi, phan(S));
       M.goc = chep(bang); nap(moi); if (doi) { save(true); veLai(); }
     }
     M.rev = r.rev; giu(); return !M.viec.length && giong(phan(S), M.goc);
@@ -72,7 +81,7 @@ const Dong = (() => {
   const bo = () => { if (M.dang?.tong) ket({ ghi: 'Dừng giữa chừng' }); else M.dang = null; };
   bo();
   return {
-    KEY: 'toan3-em-' + em, ten: () => M.ten, gui: r => gui({ em, bao: r }).then(x => { if (!x.ok) throw Error('bảng'); }),
+    KEY, ten: () => M.ten, gui: r => gui({ em, bao: r }).then(x => { if (!x.ok) throw Error('bảng'); }),
     luu: () => sau(6000),
     bat: (l, muc) => { bo(); M.dang = { luc: Date.now(), cuoi: Date.now(), bai: `Bài ${l.so}. ${l.ten}`, muc: html(muc), dung: 0, tong: 0, sai: [] }; giu(); },
     cau: ok => { const d = M.dang; if (!d) return; d.tong++; if (ok) d.dung++; d.cuoi = Date.now(); giu(); },

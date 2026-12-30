@@ -49,7 +49,7 @@ const Dong = (() => {
   // sửa tại chỗ vì trang đang mở có thể đang giữ bài học trong S.b
   const nap = moi => { const { b, ...con } = moi; Object.assign(S, con); for (const [id, x] of Object.entries(b)) { const y = S.b[id] ??= {}, d2 = Object.assign(y.d2 || {}, x.d2), ph = x.ph && Object.assign(y.ph || {}, x.ph); Object.assign(y, x, { d2 }, ph ? { ph } : {}); } };
   // đang làm bài thì không vẽ lại trang, chỉ đổi số xu
-  const veLai = () => { const id = location.hash.slice(1); if (!id || id === 'home' || id === 'tiem') route(); else document.querySelectorAll('.coins b').forEach(b => b.textContent = S.xu); };
+  const veLai = () => { const id = location.hash.slice(1); if (!id || !id.includes('-')) route(); else document.querySelectorAll('.coins b').forEach(b => b.textContent = S.xu); };
   async function dong() {
     clearTimeout(hen); den = 0; if (ban) { them = true; return false; } ban = true; them = false; if (!mat) bao('đang lưu…');
     try { let xong = false; for (let i = 0; i < 6 && !xong; i++) xong = await luot(); lui = 5000; mat = false; bao('đã lưu', 'ok'); lai = !xong || them; return true; }

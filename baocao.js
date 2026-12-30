@@ -8,7 +8,7 @@ const Bao = (() => {
   const het = ms => new Promise((_, r) => setTimeout(() => r(Error('chậm')), ms));
   const chup = () => {
     const t = s => chu(main.querySelector(s)?.innerText), o = main.querySelector('.q');
-    return { trang: location.hash.slice(1) || 'home', bai: t('h1'), muc: t('.steps [aria-current]'), noidung: o ? '' : chu(main.querySelector('.bub,.panel')?.innerText),
+    return { trang: location.hash.slice(1) || 'home', bai: t('h1'), muc: t('.chang b'), noidung: o ? '' : chu(main.querySelector('.bub,.panel')?.innerText),
       cau: chu(o?.querySelector('.ask p')?.innerText), hinh: chu(o?.querySelector('.pic')?.innerText), dien: o ? chu([...o.querySelectorAll('.bl,[aria-pressed=true]')].map(b => b.innerText || '_').join(' | ')) : '', goiy: chu(o?.querySelector('.fb')?.innerText),
       man: `${innerWidth}x${innerHeight}`, dem: dark(), may: navigator.userAgent.slice(0, 200) };
   };

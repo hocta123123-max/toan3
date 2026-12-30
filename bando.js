@@ -22,6 +22,9 @@ const NOI = {
 };
 const may = matchMedia('(prefers-reduced-motion: reduce)');
 
+// một đoạn đường cong giữa hai chặng; tx là hướng đi ngang, 0 là đi thẳng lên
+const doan = (a, b, K) => { const v = p => p.tx ? [p.tx * (a.tx && a.tx === b.tx ? (b.x - a.x) * p.tx * .45 : K), 0] : [0, -Math.min(K, Math.abs(a.y - b.y) * .5)], [ax, ay] = v(a), [bx, by] = v(b); return `C${a.x + ax} ${a.y + ay} ${b.x - bx} ${b.y - by} ${b.x} ${b.y}`; };
+
 // Tính chỗ đứng của từng bài theo bề rộng màn hình: điện thoại đi zíc zắc, màn rộng đi hình chữ S
 function xepBanDo(W) {
   const hep = W < 640, Wc = Math.min(W, 1240), x0 = (W - Wc) / 2, N = [], hang = [], bien = [], RH = hep ? 196 : 300; let u = hep ? 110 : 116, dao = false;
@@ -37,8 +40,7 @@ function xepBanDo(W) {
   const c = N.at(-1); if (!hep) { c.lx = 2 * c.x - c.lx; c.lu += 40; }
   const H = u + (hep ? 250 : 260), Y = a => a.forEach(o => { o.y = H - o.u; if (o.lu !== undefined) o.ly = H - o.lu; }); Y(N); Y(hang); Y(bien);
   const K = hep ? 74 : Math.min(150, Wc * .1), dau = { x: W / 2, y: H + 10, tx: 0 }, cuoi = { x: W / 2, y: hep ? 172 : 176, tx: 0 };
-  const doan = (a, b) => { const v = p => p.tx ? [p.tx * (a.tx && a.tx === b.tx ? (b.x - a.x) * p.tx * .45 : K), 0] : [0, -Math.min(K, Math.abs(a.y - b.y) * .5)], [ax, ay] = v(a), [bx, by] = v(b); return `C${a.x + ax} ${a.y + ay} ${b.x - bx} ${b.y - by} ${b.x} ${b.y}`; };
-  const P = [dau, ...N, cuoi]; let d = `M${dau.x} ${dau.y}`; const den = []; for (let i = 1; i < P.length; i++) { d += doan(P[i - 1], P[i]); den.push(d); }
+  const P = [dau, ...N, cuoi]; let d = `M${dau.x} ${dau.y}`; const den = []; for (let i = 1; i < P.length; i++) { d += doan(P[i - 1], P[i], K); den.push(d); }
   return { W, H, RH, hep, N, hang, bien, d, den };
 }
 function veBanDo(m) {
@@ -57,49 +59,117 @@ function veBanDo(m) {
   <path d="${m.d}" class="dg1"/><path d="${m.d}" class="dg2"/><path d="${m.d}" class="dg3"/><path class="dgx"/>${N.map(n => `<g transform="translate(${n.lx.toFixed()} ${n.ly.toFixed()}) scale(${hep ? .92 : W < 900 ? .95 : 1.25})"><ellipse rx="70" ry="13" fill="#4a1f3d" opacity=".12"/>${NOI[n.l.id]()}</g>`).join('')}</svg>`;
 }
 
+// Các chặng nhỏ của một bài, theo đúng thứ tự nên học. Mỗi chặng tối đa 3 sao:
+// Nhớ lại và luyện tập tính theo số câu đúng ngay lần đầu, xem hết cách làm được 3 sao, trò chơi theo số lần sai.
+const chang = l => {
+  const s = st(l.id), d = i => Math.min(3, s.d2[i] || 0);
+  return [{ h: 'nho', ten: 'Nhớ lại', ve: 'sach', sao: Math.min(3, s.nho || 0) },
+    ...(l.phan ? l.phan.map((x, i) => ({ h: 'hoc-' + (i + 1), ten: x.ten, ve: i % 2 ? 'but' : 'bang', sao: d(i), da: s.ph?.[i] }))
+      : [{ h: 'hoc', ten: 'Xem cách làm', ve: 'bang', sao: s.hoc ? 3 : 0 }, ...l.dang.map((x, i) => ({ h: 'tap-' + (i + 1), ten: x.ten, ve: 'but', sao: d(i) }))]),
+    { h: 'choi', ten: l.game.ten, ve: 'choi', sao: Math.min(3, s.game || 0) }];
+};
+const tongSao = l => { const c = chang(l); return [c.reduce((a, x) => a + x.sao, 0), c.length * 3]; };
+const changSau = l => { const c = chang(l), i = c.findIndex(x => !x.sao); return i < 0 ? c.length - 1 : i; };
+const nhanSao = (a, b) => `<i class="tsao" role="img" aria-label="${a} trên ${b} sao">${star(1)}${a}/${b}</i>`;
+const VE = {
+  sach: () => '<g transform="translate(0 -34)"><path d="M0 24Q-26 8-56 18V-34Q-26-44 0-28 26-44 56-34V18Q26 8 0 24z" fill="#fff" stroke="#a884dc" stroke-width="6" stroke-linejoin="round"/><path d="M0-28V24" stroke="#a884dc" stroke-width="5"/><path d="M-44-18q18-5 32 2M-44-4q18-5 32 2M44-18q-18-5-32 2M44-4q-18-5-32 2" stroke="#ff8fb8" stroke-width="5" fill="none" stroke-linecap="round"/></g>',
+  bang: () => `<path d="M-30 0-18-30M30 0 18-30" stroke="#8a5563" stroke-width="7" stroke-linecap="round"/><rect x="-56" y="-98" width="112" height="70" rx="8" fill="#3f8f78" stroke="#c98a55" stroke-width="7"/><path d="M-38-78h34M-38-62h22" stroke="#fff" stroke-width="5" stroke-linecap="round"/><g transform="translate(24 -62)">${st5(15, '#ffd34d')}</g>`,
+  but: () => '<rect x="-46" y="-92" width="74" height="90" rx="8" fill="#fff" stroke="#f28bb3" stroke-width="6"/><path d="M-32-70h44M-32-52h44M-32-34h26" stroke="#e7bfd2" stroke-width="5" stroke-linecap="round"/><g transform="translate(34 -40) rotate(28)"><path d="M-9-44H9V22L0 38-9 22z" fill="#ffc93c"/><path d="M-9-44H9V-32H-9z" fill="#ff7aa8"/><path d="M-4 31 0 38 4 31z" fill="#4a1f3d"/></g>',
+};
+// Bản đồ nhỏ của một bài: phía trên là cảnh của bài, đường dẫn tới trò chơi
+function xepBai(l, W) {
+  const C = chang(l), hep = W < 640, Wc = Math.min(W, 1100), x0 = (W - Wc) / 2, N = [], RH = hep ? 184 : 262, canh = hep ? 190 : 150; let u = hep ? 176 : 200, dao = false;
+  for (let i = 0; i < C.length;) {
+    const con = C.length - i, n = hep ? 1 : con === 4 ? 2 : Math.min(3, con), fr = hep ? [.27] : n === 3 ? [.25, .56, .87] : [.38, .78];
+    for (let k = 0; k < n; k++) { const f = dao ? 1 - fr[k] : fr[k], up = hep ? 0 : k % 2 ? 26 : -8; N.push({ c: C[i + k], i: i + k, x: x0 + f * Wc, u: u + up, tx: hep ? 0 : dao ? -1 : 1, lx: hep ? x0 + (dao ? .25 : .75) * Wc : x0 + f * Wc + (dao ? 1 : -1) * Math.min(Wc * .155, 170), lu: hep ? u - 44 : u + Math.max(up, k ? (k - 1) % 2 ? 26 : -8 : -8) + 34 }); }
+    dao = !dao; i += n; u += RH;
+  }
+  // màn hình cao hơn bản đồ thì kéo dài phần trên cho kín
+  const H = Math.max(u - RH + 170 + canh, innerHeight), P = [{ x: W / 2, y: H + 10, tx: 0 }, ...N], K = hep ? 70 : Math.min(140, Wc * .1), den = []; N.forEach(n => { n.y = H - n.u; n.ly = H - n.lu; });
+  let d = `M${W / 2} ${H + 10}`; for (let i = 1; i < P.length; i++) { d += doan(P[i - 1], P[i], K); den.push(d); }
+  return { W, H, RH, hep, N, d, den, canh: H - (u - RH) - 170 };
+}
+function veBai(l, m) {
+  const { W, H, hep, N, canh } = m; let seed = 11 + l.so; const rd = () => (seed = seed * 16807 % 2147483647) / 2147483647, dat = DAT[l.id] || ['#e2d3fb', '#46356e'];
+  const p = document.createElementNS('http://www.w3.org/2000/svg', 'path'); p.setAttribute('d', m.d); const ne = times(Math.ceil(p.getTotalLength() / 40), i => { const q = p.getPointAtLength(i * 40); return [q.x, q.y, 62]; });
+  N.forEach(n => ne.push([n.x, n.y + 62, 116], [n.x, n.y - 50, 86], [n.lx, n.ly - 48, 98])); const cay = [];
+  for (let i = 0; i < W * H / 2600 && cay.length < 40; i++) { const x = rd() * W, y = canh + 60 + rd() * (H - canh - 70); if (ne.every(([a, b, r]) => Math.hypot(a - x, b - y + 26) > r)) { cay.push([+x.toFixed(), +y.toFixed()]); ne.push([x, y - 26, 80]); } }
+  const hoa = (x, y, c) => `<g transform="translate(${x} ${y})">${times(5, i => `<circle cx="${(9 * Math.cos(i * 1.257)).toFixed(1)}" cy="${(9 * Math.sin(i * 1.257)).toFixed(1)}" r="7" fill="${c}"/>`).join('')}<circle r="6" fill="#ffc93c"/></g>`;
+  const trangTri = cay.sort((a, b) => a[1] - b[1]).map(([x, y], i) => i % 3 === 2 ? hoa(x, y, ['#fff', '#ff8fb8', '#c9a6f0'][i % 9 / 3 | 0]) : l.id === 'b58' ? `<g transform="translate(${x} ${y - 20})">${st5(17, '#ffe08a')}</g>` : l.id === 'b57' ? keoM(x, y - 20, .9, ['#ff5c9a', '#ffc93c', '#5fc0b2'][i % 3]) : l.id === 'b54' ? luaV(x, y, .7) + luaV(x + 22, y + 6, .6) : l.cd === 9 && i % 2 ? bigShroom(x, y - 45, .3, ['#f0476a', '#ff9d2e', '#a884dc'][i % 3]) : sakura(x, y, .42)).join('');
+  const w = W / 4, mep = `M0 ${canh}` + times(4, i => `q${w / 2} ${i % 2 ? 34 : -34} ${w} 0`).join('');
+  return `${worldSvg(l.id, '0 120 1200 620', 'bcanh', 'xMidYMax slice').replace('<svg', `<svg style="height:${canh + 30}px"`).split('w' + l.id).join('bc' + l.id)}<svg class="bdat" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" aria-hidden="true"><path d="${mep}V${H}H0z" ${ld(...dat)}/><path d="${mep}" fill="none" stroke="#fff" stroke-width="7" opacity=".45"/>${trangTri}<path d="${m.d}" class="dg1"/><path d="${m.d}" class="dg2"/><path d="${m.d}" class="dg3"/><path class="dgx"/>${N.map(n => `<g transform="translate(${n.lx.toFixed()} ${n.ly.toFixed()}) scale(${n.c.ve === 'choi' ? hep ? 1 : 1.25 : hep ? .8 : 1})"><ellipse rx="66" ry="12" fill="#4a1f3d" opacity=".12"/>${n.c.ve === 'choi' ? NOI[l.id]() : VE[n.c.ve]()}</g>`).join('')}</svg>`;
+}
+
 let BD = null; // bản đồ đang mở
-function home() {
-  document.title = 'Toán 3 cùng Mây và Bơ'; const giu = document.body.classList.contains('bd') && main.querySelector('.bando') ? scrollY : null;
-  document.body.classList.add('bd'); BD?.thoi(); const hop = document.querySelector('.theb'); hop?.close();
-  const goi = nextLesson(), xongHet = LESSONS.every(l => st(l.id).game), m = xepBanDo(document.documentElement.clientWidth), at = i => m.N.findIndex(n => n.l.id === i), daHoc = l => { const s = st(l.id); return s.nho || s.hoc || s.game || Object.keys(s.d2).length || Object.keys(s.ph || {}).length; };
-  const dang = l => l.dang.reduce((a, _, i) => a + Math.min(MASTER, st(l.id).d2[i] || 0), 0) / l.dang.length / MASTER;
-  main.innerHTML = `<h1 class="bten">Toán 3 cùng Mây và Bơ</h1><section class="bando" style="height:${m.H}px" aria-label="Bản đồ bài học">${veBanDo(m)}
-  <div class="bsap" style="top:${m.hep ? 96 : 92}px"><b>Chủ đề 11</b><span>Sắp mở</span></div>
-  ${m.bien.map(b => `<h2 class="bbien" style="top:${b.y}px"><small>Chủ đề ${b.cd}</small>${nb(b.ten)}</h2>`).join('')}
-  ${m.N.map(({ l, x, y }) => { const s = st(l.id), tt = s.game ? 'xong' : l === goi ? 'goi' : daHoc(l) ? 'do' : 'xa'; return `<button type="button" class="nut ${tt}" data-bai="${l.id}" style="left:${x}px;top:${y}px;--p:${Math.round((s.game ? 1 : dang(l)) * 100)}%" aria-label="Bài ${l.so}. ${l.ten}. ${s.game ? `Đã xong, ${s.game} trên 3 sao` : l === goi ? 'Bài nên học tiếp' : tt === 'do' ? 'Đang học dở' : 'Chưa học'}"><b>${l.so}</b>${s.game ? stars(s.game) : ''}<span>${nb(l.ten).replace(/-/g, '\u2011')}</span></button>`; }).join('')}
-  <div class="doi" aria-hidden="true"><p class="noi"></p>${cat('mung')}${capy('mung')}</div>
-  <div class="bduoi"><button type="button" class="go" data-bai="${goi.id}" data-di="1">${xongHet ? 'Ôn lại' : daHoc(goi) || goi !== LESSONS[0] ? 'Học tiếp' : 'Bắt đầu'} bài ${goi.so}</button><a class="ghostb" href="#tiem">${coin}<b>${S.xu}</b><span>Tiệm</span></a><button type="button" class="ghostb" id="xemst">Sticker</button></div></section>
-  <section class="band album"><h2>Bộ sưu tập sticker</h2><p>${S.stk < STICK.length ? `Bạn có ${S.stk} trên ${STICK.length} sticker. Đúng ngay lần đầu thêm ${EVERY - S.pts % EVERY} câu nữa là có sticker mới. Chơi xong mỗi trò cũng được tặng một cái.` : 'Bạn đã sưu tập đủ tất cả sticker!'}</p><div class="stks">${STICK.map((x, i) => i < S.stk ? `<figure>${sticker(i)}<figcaption>${x[0]}</figcaption></figure>` : '<figure class="lock"><span>?</span></figure>').join('')}</div></section>
-  <section class="band ward"><div class="me">${cat('mung')}${capy('mung')}</div><div><h2>Tiệm thời trang</h2><p>Dùng xu để đổi váy áo, mũ, kính và cánh cho Mây và Bơ. Bạn đã có ${S.own.length} trên ${Object.keys(WEAR).length} món.</p><div class="row left0">${coins()}<a class="go" href="#tiem">Vào tiệm</a></div></div></section><p class="cre">Giọng đọc: Piper, giọng VAIS1000 (CC BY 4.0)</p>`;
-  const khung = main.querySelector('.bando'), doi = khung.querySelector('.doi'), noi = khung.querySelector('.noi'), $p = d => { const p = document.createElementNS('http://www.w3.org/2000/svg', 'path'); p.setAttribute('d', d); return p; };
-  const duong = $p(m.d), dai = m.den.map(d => $p(d).getTotalLength()); khung.querySelector('.dgx').setAttribute('d', m.den[xongHet ? m.N.length - 1 : at(goi.id)]);
-  let cho2 = 0, cho = 0, raf = 0, di = false, theo = false;
+// Mây và Bơ đi trên đường của bản đồ đang mở
+const DOI = () => `<div class="doi" aria-hidden="true"><p class="noi"></p>${cat('mung')}${capy('mung')}</div>`;
+function diDuong(khung, m, den, ve) {
+  const doi = khung.querySelector('.doi'), noi = khung.querySelector('.noi'), $p = d => { const p = document.createElementNS('http://www.w3.org/2000/svg', 'path'); p.setAttribute('d', d); return p; };
+  const duong = $p(m.d), dai = m.den.map(d => $p(d).getTotalLength()); khung.querySelector('.dgx').setAttribute('d', m.den[den]);
+  let hen = 0, cho = 0, raf = 0, theo = false;
   const dat = s => { const q = duong.getPointAtLength(s); cho = s; doi.style.left = q.x + 'px'; doi.style.top = q.y + 'px'; return q; };
   const nhin = y => scrollTo({ top: khung.offsetTop + y - innerHeight * .56, behavior: 'instant' });
-  const loi = t => { noi.textContent = t; noi.hidden = !t; clearTimeout(cho2); if (t) cho2 = setTimeout(() => { noi.hidden = true; }, 9000); const r = noi.offsetWidth / 2, x = parseFloat(doi.style.left); noi.style.setProperty('--l', Math.max(r + 8 - x, Math.min(0, m.W - 8 - r - x)) + 'px'); };
-  // đi bộ dọc theo đường, màn hình đi theo cho đến khi học sinh tự cuộn
-  const toi = (i, xong, nhanh) => { cancelAnimationFrame(raf); const a = cho, b = dai[i]; if (may.matches || Math.abs(a - b) < 4) { nhin(dat(b).y); return xong?.(); }
-    di = theo = true; loi(''); doi.classList.add('buoc'); const T0 = performance.now(), ms = Math.min(nhanh ? 1300 : 3200, 500 + Math.abs(a - b) * 2.4);
-    const buoc = t => { const k = Math.min(1, Math.max(0, (t - T0) / ms)), e = k * k * (3 - 2 * k), q = dat(a + (b - a) * e); if (theo) nhin(q.y); if (k < 1) return raf = requestAnimationFrame(buoc); di = false; doi.classList.remove('buoc'); xong?.(); }; raf = requestAnimationFrame(buoc); };
+  const loi = t => { noi.textContent = t; noi.hidden = !t; clearTimeout(hen); if (t) hen = setTimeout(() => { noi.hidden = true; }, 9000); const r = noi.offsetWidth / 2, x = parseFloat(doi.style.left); noi.style.setProperty('--l', Math.max(r + 8 - x, Math.min(0, m.W - 8 - r - x)) + 'px'); };
+  const o = { di: false, loi, nhin, dung: i => dat(dai[i]).y,
+    // đi bộ dọc theo đường, màn hình đi theo cho đến khi học sinh tự cuộn
+    toi(i, xong, nhanh) { cancelAnimationFrame(raf); const a = cho, b = dai[i]; if (may.matches || Math.abs(a - b) < 4) { nhin(dat(b).y); return xong?.(); }
+      o.di = theo = true; loi(''); doi.classList.add('buoc'); const T0 = performance.now(), ms = Math.min(nhanh ? 1300 : 3200, 500 + Math.abs(a - b) * 2.4);
+      const buoc = t => { const k = Math.min(1, Math.max(0, (t - T0) / ms)), e = k * k * (3 - 2 * k), q = dat(a + (b - a) * e); if (theo) nhin(q.y); if (k < 1) return raf = requestAnimationFrame(buoc); o.di = false; doi.classList.remove('buoc'); xong?.(); }; raf = requestAnimationFrame(buoc); } };
   const thoiTheo = () => { theo = false; }; addEventListener('wheel', thoiTheo, { passive: true }); addEventListener('touchstart', thoiTheo, { passive: true });
-  BD = { W: m.W, thoi: () => { cancelAnimationFrame(raf); removeEventListener('wheel', thoiTheo); removeEventListener('touchstart', thoiTheo); BD = null; } };
-  const vao = l => { S.vt = l.id; save(true); toi(at(l.id), () => { if (location.hash === '#' + l.id) route(); else location.hash = l.id; }, true); };
+  BD = { W: m.W, ve, thoi: () => { clearTimeout(hen); cancelAnimationFrame(raf); removeEventListener('wheel', thoiTheo); removeEventListener('touchstart', thoiTheo); BD = null; } };
+  return o;
+}
+// Dọn bản đồ cũ trước khi vẽ. Vẽ lại đúng bản đồ đang xem (vừa đồng bộ xong) thì trả về chỗ đang cuộn để giữ nguyên
+function moBanDo(ten) { const giu = BD && main.querySelector('.bando')?.dataset.ten === ten && document.body.classList.contains('bd') ? scrollY : null; document.body.classList.add('bd'); document.body.classList.remove('hocp'); BD?.thoi(); document.querySelector('dialog.theb')?.close(); return giu; }
+// Thẻ nổi giữa màn hình; bấm nút có data-vao thì gọi vao(giá trị)
+function theNoi(h, vao) {
+  const d = document.querySelector('dialog.theb') || document.body.appendChild(Object.assign(document.createElement('dialog'), { className: 'theb' }));
+  d.onclick = e => { if (e.target === d || e.target.closest('[data-dong]')) return d.close(); const b = e.target.closest('[data-vao]'); if (b) { d.close(); vao(b.dataset.vao); } };
+  d.setAttribute('aria-labelledby', 'thet'); d.innerHTML = `<button type="button" class="dongx" data-dong aria-label="Đóng"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5 5 19" stroke="currentColor" stroke-width="3.500" stroke-linecap="round"/></svg></button>${h}`; snd('tap'); d.showModal();
+}
+const HOICHAC = (hinh, muon, ds, a, ta, b, tb) => `${hinh}<h2 id="thet">Bạn đã chắc chưa?</h2><p>Bạn muốn sang <b>${muon}</b>, nhưng chưa học xong ${ds}. Học theo thứ tự sẽ dễ hiểu hơn đấy!</p><div class="cot2"><button type="button" class="go" data-vao="${a}">${ta}</button><button type="button" class="ghostb" data-vao="${b}">${tb}</button></div>`;
+const keRa = a => a.join(', ').replace(/, (\d+)$/, ' và $1');
+const nutChang = (so, tt, x, y, p, id, nhan, sao, ten) => `<button type="button" class="nut ${tt}" data-bai="${id}" style="left:${x}px;top:${y}px;--p:${p}%" aria-label="${nhan}"><b>${so}</b>${sao}<span>${nb(ten).replace(/-/g, '\u2011')}</span></button>`;
 
+function home() {
+  document.title = 'Toán 3 cùng Mây và Bơ'; const giu = moBanDo('home');
+  const goi = nextLesson(), xongHet = LESSONS.every(l => st(l.id).game), m = xepBanDo(document.documentElement.clientWidth), at = i => m.N.findIndex(n => n.l.id === i), daHoc = l => tongSao(l)[0] || Object.keys(st(l.id).ph || {}).length;
+  main.innerHTML = `<h1 class="bten">Toán 3 cùng Mây và Bơ</h1><section class="bando" data-ten="home" style="height:${m.H}px" aria-label="Bản đồ bài học">${veBanDo(m)}
+  <div class="bsap" style="top:${m.hep ? 96 : 92}px"><b>Chủ đề 11</b><span>Sắp mở</span></div>
+  ${m.bien.map(b => `<h2 class="bbien" style="top:${b.y}px"><small>Chủ đề ${b.cd}</small>${nb(b.ten)}</h2>`).join('')}
+  ${m.N.map(({ l, x, y }) => { const [a, b] = tongSao(l), tt = st(l.id).game ? 'xong' : l === goi ? 'goi' : daHoc(l) ? 'do' : 'xa'; return nutChang(l.so, tt, x, y, Math.round(a / b * 100), l.id, `Bài ${l.so}. ${l.ten}. ${a} trên ${b} sao. ${{ xong: 'Đã xong', goi: 'Bài nên học tiếp', do: 'Đang học dở', xa: 'Chưa học' }[tt]}`, a ? nhanSao(a, b) : '', l.ten); }).join('')}
+  ${DOI()}
+  <div class="bduoi"><button type="button" class="go" data-di="${goi.id}">${xongHet ? 'Ôn lại' : daHoc(goi) || goi !== LESSONS[0] ? 'Học tiếp' : 'Bắt đầu'} bài ${goi.so}</button><a class="ghostb" href="#tiem">${coin}<b>${S.xu}</b><span>Tiệm</span></a><button type="button" class="ghostb" id="xemst">Sticker</button></div></section>
+  <section class="band album"><h2>Bộ sưu tập sticker</h2><p>${S.stk < STICK.length ? `Bạn có ${S.stk} trên ${STICK.length} sticker. Đúng ngay lần đầu thêm ${EVERY - S.pts % EVERY} câu nữa là có sticker mới. Chơi xong mỗi trò cũng được tặng một cái.` : 'Bạn đã sưu tập đủ tất cả sticker!'}</p><div class="stks">${STICK.map((x, i) => i < S.stk ? `<figure>${sticker(i)}<figcaption>${x[0]}</figcaption></figure>` : '<figure class="lock"><span>?</span></figure>').join('')}</div></section>
+  <section class="band ward"><div class="me">${cat('mung')}${capy('mung')}</div><div><h2>Tiệm thời trang</h2><p>Dùng xu để đổi váy áo, mũ, kính và cánh cho Mây và Bơ. Bạn đã có ${S.own.length} trên ${Object.keys(WEAR).length} món.</p><div class="row left0">${coins()}<a class="go" href="#tiem">Vào tiệm</a></div></div></section><p class="cre">Giọng đọc: Piper, giọng VAIS1000 (CC BY 4.0)</p>`;
+  const khung = main.querySelector('.bando'), D = diDuong(khung, m, xongHet ? m.N.length - 1 : at(goi.id), home);
+  const vao = id => { S.vt = id; save(true); D.toi(at(id), () => { location.hash = id; }, true); };
   // Thẻ của một bài. Nhảy qua bài chưa xong thì hỏi lại trước
   const the = l => {
-    const s = st(l.id), i = LESSONS.indexOf(l), sot = LESSONS.slice(0, i).filter(x => !st(x.id).game), nhay = sot.length && !daHoc(l), d = document.querySelector('dialog.theb') || document.body.appendChild(Object.assign(document.createElement('dialog'), { className: 'theb' }));
-    d.onclick = e => { if (e.target === d || e.target.closest('[data-dong]')) return d.close(); const b = e.target.closest('[data-vao]'); if (b) { d.close(); vao(LESSONS.find(x => x.id === b.dataset.vao)); } };
-    const ds = sot.length > 4 ? `${sot.length} bài, bắt đầu từ bài ${sot[0].so}` : 'bài ' + sot.map(x => x.so).join(', ').replace(/, (\d+)$/, ' và $1');
-    d.setAttribute('aria-labelledby', 'thet'); d.innerHTML = `<button type="button" class="dongx" data-dong aria-label="Đóng"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5 5 19" stroke="currentColor" stroke-width="3.500" stroke-linecap="round"/></svg></button><svg viewBox="0 -14 140 178" class="pet" aria-hidden="true">${stopArt(l.id)}</svg>` + (nhay
-      ? `<h2 id="thet">Bạn đã chắc chưa?</h2><p>Bạn muốn sang <b>bài ${l.so}</b>, nhưng chưa học xong ${ds}. Học theo thứ tự sẽ dễ hiểu hơn đấy!</p><div class="cot2"><button type="button" class="go" data-vao="${sot[0].id}">Học bài ${sot[0].so} trước</button><button type="button" class="ghostb" data-vao="${l.id}">Chắc rồi, sang bài ${l.so}</button></div>`
-      : `<small>Bài ${l.so}</small><h2 id="thet">${nb(l.ten)}</h2>${stars(s.game)}<p>Đã vững ${learned(l)}/${l.dang.length} dạng bài. Trò chơi: ${l.game.ten}.</p><div class="cot2"><button type="button" class="go" data-vao="${l.id}">${s.game ? 'Ôn lại' : daHoc(l) ? 'Học tiếp' : 'Vào học'}</button></div>`);
-    snd('tap'); d.showModal(); };
-  khung.onclick = e => { const b = e.target.closest('[data-bai]'); if (!b || di) return; const l = LESSONS.find(x => x.id === b.dataset.bai); if (b.dataset.di) vao(l); else the(l); };
+    const [a, b] = tongSao(l), sot = LESSONS.slice(0, LESSONS.indexOf(l)).filter(x => !st(x.id).game), hinh = `<svg viewBox="0 -14 140 178" class="pet" aria-hidden="true">${stopArt(l.id)}</svg>`;
+    theNoi(sot.length && !daHoc(l) ? HOICHAC(hinh, `bài ${l.so}`, sot.length > 4 ? `${sot.length} bài, bắt đầu từ bài ${sot[0].so}` : 'bài ' + keRa(sot.map(x => x.so)), sot[0].id, `Học bài ${sot[0].so} trước`, l.id, `Chắc rồi, sang bài ${l.so}`)
+      : `${hinh}<small>Bài ${l.so}</small><h2 id="thet">${nb(l.ten)}</h2>${nhanSao(a, b)}<p>Bài này có ${chang(l).length} chặng. Chặng cuối là trò chơi ${l.game.ten}.</p><div class="cot2"><button type="button" class="go" data-vao="${l.id}">${st(l.id).game ? 'Ôn lại' : daHoc(l) ? 'Học tiếp' : 'Vào học'}</button></div>`, vao); };
+  khung.onclick = e => { if (D.di) return; const g = e.target.closest('[data-di]'), b = e.target.closest('[data-bai]'); if (g) vao(g.dataset.di); else if (b) the(LESSONS.find(x => x.id === b.dataset.bai)); };
   main.querySelector('#xemst').onclick = () => main.querySelector('.album').scrollIntoView({ behavior: may.matches ? 'auto' : 'smooth' });
-
   // Mây và Bơ đứng ở bài vừa học; bài đó xong rồi thì đi tiếp đến bài gợi ý
-  const cu = at(S.vt), dich = at(goi.id), chaoo = () => { const l = m.N.find(n => n.l.id === S.vt)?.l; loi(xongHet ? 'Mình đi hết đường rồi, giỏi quá!' : l && l !== goi ? `Mình đang ở bài ${l.so}` : goi === LESSONS[0] && !daHoc(goi) ? 'Mình bắt đầu ở đây nhé!' : `Tiếp theo là bài ${goi.so} nhé!`); };
-  const y = dat(dai[cu < 0 ? dich : cu]).y; if (cu < 0) S.vt = goi.id; if (giu === null) nhin(y); else scrollTo({ top: giu, behavior: 'instant' });
-  if (cu >= 0 && cu !== dich && !xongHet && st(S.vt).game) { S.vt = goi.id; save(true); toi(dich, chaoo); } else chaoo();
+  const cu = at(S.vt), dich = at(goi.id), chao = () => { const l = m.N.find(n => n.l.id === S.vt)?.l; D.loi(xongHet ? 'Mình đi hết đường rồi, giỏi quá!' : l && l !== goi ? `Mình đang ở bài ${l.so}` : goi === LESSONS[0] && !daHoc(goi) ? 'Mình bắt đầu ở đây nhé!' : daHoc(goi) ? `Học tiếp bài ${goi.so} nhé!` : `Tiếp theo là bài ${goi.so} nhé!`); };
+  const y = D.dung(cu < 0 ? dich : cu); if (cu < 0) S.vt = goi.id; if (giu === null) D.nhin(y); else scrollTo({ top: giu, behavior: 'instant' });
+  if (cu >= 0 && cu !== dich && !xongHet && st(S.vt).game) { S.vt = goi.id; save(true); D.toi(dich, chao); } else chao();
 }
-let hd = 0; addEventListener('resize', () => { clearTimeout(hd); hd = setTimeout(() => { if (BD && BD.W !== document.documentElement.clientWidth) { document.body.classList.remove('bd'); home(); } }, 200); });
+
+// Trang của một bài: các chặng nhỏ, mỗi chặng có sao riêng
+function vBai(l) {
+  document.title = `Bài ${l.so} - Toán 3 cùng Mây và Bơ`; const giu = moBanDo(l.id), m = xepBai(l, document.documentElement.clientWidth), C = chang(l), goi = changSau(l), het = C.every(c => c.sao), [a, b] = tongSao(l), sau = nextLesson();
+  main.innerHTML = `<div class="bten bba"><h1>Bài ${l.so}. ${nb(l.ten)}</h1><p>${nhanSao(a, b)}<small>Sách giáo khoa trang ${l.sgk}</small></p></div><section class="bando" data-ten="${l.id}" style="height:${m.H}px" aria-label="Các chặng của bài ${l.so}">${veBai(l, m)}
+  ${m.N.map(({ c, i, x, y }) => { const tt = c.sao ? 'xong' : i === goi ? 'goi' : c.da ? 'do' : 'xa', ten = c.ve === 'choi' ? 'Trò chơi: ' + c.ten : c.ten; return nutChang(i + 1, tt, x, y, Math.round(c.sao / 3 * 100), i, `Chặng ${i + 1}. ${ten}. ${c.sao} trên 3 sao`, stars(c.sao), ten); }).join('')}
+  ${DOI()}
+  <div class="bduoi">${het ? sau !== l && !st(sau.id).game ? `<a class="go" href="#home">Đi tiếp bài ${sau.so}</a>` : '<a class="go" href="#home">Về bản đồ lớn</a>' : `<button type="button" class="go" data-di="${goi}">${a ? 'Đi tiếp' : 'Bắt đầu'} chặng ${goi + 1}</button><a class="ghostb" href="#home">Bản đồ lớn</a>`}${het ? `<a class="ghostb" href="#${l.id}-tap">Luyện trộn</a>` : ''}</div></section>`;
+  const khung = main.querySelector('.bando'), D = diDuong(khung, m, het ? C.length - 1 : goi, () => vBai(l)), VC = S.vc ??= {};
+  const vao = i => { i = +i; VC[l.id] = i; save(true); D.toi(i, () => { location.hash = `${l.id}-${C[i].h}`; }, true); };
+  khung.onclick = e => { if (D.di) return; const g = e.target.closest('[data-di]'), n = e.target.closest('[data-bai]'); if (g) return vao(g.dataset.di); if (!n) return; const i = +n.dataset.bai, sot = C.map((c, k) => k < i && !c.sao ? k + 1 : 0).filter(Boolean);
+    if (sot.length && !C[i].sao && !C[i].da) theNoi(HOICHAC(capy('mung'), `chặng ${i + 1}`, 'chặng ' + keRa(sot), sot[0] - 1, `Học chặng ${sot[0]} trước`, i, `Chắc rồi, sang chặng\u00a0${i + 1}`), vao); else vao(i); };
+  const cu = VC[l.id] ?? -1, chao = () => { const i = VC[l.id]; D.loi(het ? a === b ? 'Đủ hết sao rồi, giỏi quá!' : 'Xong cả bài rồi! Chơi lại để thêm sao nhé.' : i === goi ? a ? `Tiếp theo là chặng ${goi + 1} nhé!` : 'Mình bắt đầu ở đây nhé!' : `Mình đang ở chặng ${i + 1}`); };
+  const y = D.dung(cu < 0 ? goi : cu); if (cu < 0) VC[l.id] = goi; if (giu === null) D.nhin(y); else scrollTo({ top: giu, behavior: 'instant' });
+  if (cu >= 0 && cu !== goi && !het && C[cu].sao) { VC[l.id] = goi; save(true); D.toi(goi, chao); } else chao();
+}
+let hd = 0; addEventListener('resize', () => { clearTimeout(hd); hd = setTimeout(() => { if (BD && BD.W !== document.documentElement.clientWidth) { const ve = BD.ve; BD.thoi(); ve(); } }, 200); });

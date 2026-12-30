@@ -3944,5 +3944,20 @@
 ["thoả",1672],
 ["mà",1567],
 ["nơ",1567],
-["na",1149]]
+["na",1149]],
+"sotay":[
+["mười đơn vị bằng một chục",5120],
+["mười chục bằng một trăm",4493],
+["mười trăm bằng một nghìn",4284],
+["mười nghìn bằng mười nghìn",4598],
+["số liền trước bé hơn số đã cho một đơn vị",10344],
+["số liền sau lớn hơn số đã cho một đơn vị",10240],
+["nếu chữ số đó bé hơn năm thì làm tròn xuống còn lại thì làm tròn lên",20271],
+["muốn gấp một số lên một số lần ta lấy số đó nhân với số lần",14002],
+["muốn thử lại ta lấy thương nhân với số chia rồi cộng với số dư",15360],
+["muốn giảm một số đi một số lần ta lấy số đó chia cho số lần",15256],
+["muốn tìm số chia ta lấy số bị chia chia cho thương",12643],
+["nếu trong biểu thức có dấu ngoặc thì ta thực hiện các phép tính ở trong ngoặc trước",17659],
+["nếu trong biểu thức có các phép tính cộng trừ nhân chia ta thực hiện các phép tính nhân chia trước rồi thực hiện các phép tính cộng trừ sau",34168],
+["nếu trong biểu thức chỉ có phép tính cộng trừ hoặc chỉ có phép tính nhân chia ta thực hiện các phép tính theo thứ tự từ trái sang phải",32914]]
 }

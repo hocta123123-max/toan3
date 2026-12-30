@@ -132,14 +132,14 @@ const keRa = a => a.join(', ').replace(/, (\d+)$/, ' và $1');
 const nutChang = (so, tt, x, y, p, id, nhan, sao, ten) => `<button type="button" class="nut ${tt}" data-bai="${id}" style="left:${x}px;top:${y}px;--p:${p}%" aria-label="${nhan}"><b>${so}</b>${sao}<span>${nb(ten).replace(/-/g, '\u2011')}</span></button>`;
 
 function home() {
-  document.title = 'Toán 3 cùng Mây và Bơ'; const giu = moBanDo('home');
+  document.title = 'Toán 3 cùng Mây và Bơ'; VE_DAU = 'home'; const giu = moBanDo('home');
   const goi = nextLesson(), xongHet = LESSONS.every(l => st(l.id).game), m = xepBanDo(document.documentElement.clientWidth), at = i => m.N.findIndex(n => n.l.id === i), daHoc = l => tongSao(l)[0] || Object.keys(st(l.id).ph || {}).length;
   main.innerHTML = `<h1 class="bten">Toán 3 cùng Mây và Bơ</h1><section class="bando" data-ten="home" style="height:${m.H}px" aria-label="Bản đồ bài học">${veBanDo(m)}
   <div class="bsap" style="top:${m.hep ? 96 : 92}px"><b>Chủ đề 11</b><span>Sắp mở</span></div>
   ${m.bien.map(b => `<h2 class="bbien" style="top:${b.y}px"><small>Chủ đề ${b.cd}</small>${nb(b.ten)}</h2>`).join('')}
   ${m.N.map(({ l, x, y }) => { const [a, b] = tongSao(l), tt = st(l.id).game ? 'xong' : l === goi ? 'goi' : daHoc(l) ? 'do' : 'xa'; return nutChang(l.so, tt, x, y, Math.round(a / b * 100), l.id, `Bài ${l.so}. ${l.ten}. ${a} trên ${b} sao. ${{ xong: 'Đã xong', goi: 'Bài nên học tiếp', do: 'Đang học dở', xa: 'Chưa học' }[tt]}`, a ? nhanSao(a, b) : '', l.ten); }).join('')}
   ${DOI()}
-  <div class="bduoi"><button type="button" class="go" data-di="${goi.id}">${xongHet ? 'Ôn lại' : daHoc(goi) || goi !== LESSONS[0] ? 'Học tiếp' : 'Bắt đầu'} bài ${goi.so}</button><a class="ghostb" href="#tiem">${coin}<b>${S.xu}</b><span>Tiệm</span></a><button type="button" class="ghostb" id="xemst">Sticker</button></div></section>
+  <div class="bduoi"><button type="button" class="go" data-di="${goi.id}">${xongHet ? 'Ôn lại' : daHoc(goi) || goi !== LESSONS[0] ? 'Học tiếp' : 'Bắt đầu'} bài ${goi.so}</button><a class="ghostb" href="#tiem">${coin}<b>${S.xu}</b><span>Tiệm</span></a><button type="button" class="ghostb" id="xemst">Sticker</button></div></section>${nutSoTay()}
   <section class="band album"><h2>Bộ sưu tập sticker</h2><p>${S.stk < STICK.length ? `Bạn có ${S.stk} trên ${STICK.length} sticker. Đúng ngay lần đầu thêm ${EVERY - S.pts % EVERY} câu nữa là có sticker mới. Chơi xong mỗi trò cũng được tặng một cái.` : 'Bạn đã sưu tập đủ tất cả sticker!'}</p><div class="stks">${STICK.map((x, i) => i < S.stk ? `<figure>${sticker(i)}<figcaption>${x[0]}</figcaption></figure>` : '<figure class="lock"><span>?</span></figure>').join('')}</div></section>
   <section class="band ward"><div class="me">${cat('mung')}${capy('mung')}</div><div><h2>Tiệm thời trang</h2><p>Dùng xu để đổi váy áo, mũ, kính và cánh cho Mây và Bơ. Bạn đã có ${S.own.length} trên ${Object.keys(WEAR).length} món.</p><div class="row left0">${coins()}<a class="go" href="#tiem">Vào tiệm</a></div></div></section><p class="cre">Giọng đọc: Piper, giọng VAIS1000 (CC BY 4.0)</p>`;
   const khung = main.querySelector('.bando'), D = diDuong(khung, m, xongHet ? m.N.length - 1 : at(goi.id), home);
@@ -154,7 +154,7 @@ function home() {
   // Mây và Bơ đứng ở bài vừa học; bài đó xong rồi thì đi tiếp đến bài gợi ý
   const cu = at(S.vt), dich = at(goi.id), chao = () => { const l = m.N.find(n => n.l.id === S.vt)?.l; D.loi(xongHet ? 'Mình đi hết đường rồi, giỏi quá!' : l && l !== goi ? `Mình đang ở bài ${l.so}` : goi === LESSONS[0] && !daHoc(goi) ? 'Mình bắt đầu ở đây nhé!' : daHoc(goi) ? `Học tiếp bài ${goi.so} nhé!` : `Tiếp theo là bài ${goi.so} nhé!`); };
   const y = D.dung(cu < 0 ? dich : cu); if (cu < 0) S.vt = goi.id; if (giu === null) D.nhin(y); else scrollTo({ top: giu, behavior: 'instant' });
-  if (cu >= 0 && cu !== dich && !xongHet && st(S.vt).game) { S.vt = goi.id; save(true); D.toi(dich, chao); } else chao();
+  if (cu >= 0 && cu !== dich && !xongHet && st(S.vt).game) { S.vt = goi.id; save(true); D.toi(dich, chao); } else chao(); baoCongThuc();
 }
 
 // Trang của một bài: các chặng nhỏ, mỗi chặng có sao riêng
@@ -163,13 +163,13 @@ function vBai(l) {
   main.innerHTML = `<div class="bten bba"><h1>Bài ${l.so}. ${nb(l.ten)}</h1><p>${nhanSao(a, b)}<small>Sách giáo khoa trang ${l.sgk}</small></p></div><section class="bando" data-ten="${l.id}" style="height:${m.H}px" aria-label="Các chặng của bài ${l.so}">${veBai(l, m)}
   ${m.N.map(({ c, i, x, y }) => { const tt = c.sao ? 'xong' : i === goi ? 'goi' : c.da ? 'do' : 'xa', ten = c.ve === 'choi' ? 'Trò chơi: ' + c.ten : c.ten; return nutChang(i + 1, tt, x, y, Math.round(c.sao / 3 * 100), i, `Chặng ${i + 1}. ${ten}. ${c.sao} trên 3 sao`, stars(c.sao), ten); }).join('')}
   ${DOI()}
-  <div class="bduoi">${het ? sau !== l && !st(sau.id).game ? `<a class="go" href="#home">Đi tiếp bài ${sau.so}</a>` : '<a class="go" href="#home">Về bản đồ lớn</a>' : `<button type="button" class="go" data-di="${goi}">${a ? 'Đi tiếp' : 'Bắt đầu'} chặng ${goi + 1}</button><a class="ghostb" href="#home">Bản đồ lớn</a>`}${het ? `<a class="ghostb" href="#${l.id}-tap">Luyện trộn</a>` : ''}</div></section>`;
+  <div class="bduoi">${het ? sau !== l && !st(sau.id).game ? `<a class="go" href="#home">Đi tiếp bài ${sau.so}</a>` : '<a class="go" href="#home">Về bản đồ lớn</a>' : `<button type="button" class="go" data-di="${goi}">${a ? 'Đi tiếp' : 'Bắt đầu'} chặng ${goi + 1}</button><a class="ghostb" href="#home">Bản đồ lớn</a>`}${het ? `<a class="ghostb" href="#${l.id}-tap">Luyện trộn</a>` : ''}</div></section>${nutSoTay()}`; VE_DAU = l.id;
   const khung = main.querySelector('.bando'), D = diDuong(khung, m, het ? C.length - 1 : goi, () => vBai(l)), VC = S.vc ??= {};
   const vao = i => { i = +i; VC[l.id] = i; save(true); D.toi(i, () => { location.hash = `${l.id}-${C[i].h}`; }, true); };
   khung.onclick = e => { if (D.di) return; const g = e.target.closest('[data-di]'), n = e.target.closest('[data-bai]'); if (g) return vao(g.dataset.di); if (!n) return; const i = +n.dataset.bai, sot = C.map((c, k) => k < i && !c.sao ? k + 1 : 0).filter(Boolean);
     if (sot.length && !C[i].sao && !C[i].da) theNoi(HOICHAC(capy('mung'), `chặng ${i + 1}`, 'chặng ' + keRa(sot), sot[0] - 1, `Học chặng ${sot[0]} trước`, i, `Chắc rồi, sang chặng\u00a0${i + 1}`), vao); else vao(i); };
   const cu = VC[l.id] ?? -1, chao = () => { const i = VC[l.id]; D.loi(het ? a === b ? 'Đủ hết sao rồi, giỏi quá!' : 'Xong cả bài rồi! Chơi lại để thêm sao nhé.' : i === goi ? a ? `Tiếp theo là chặng ${goi + 1} nhé!` : 'Mình bắt đầu ở đây nhé!' : `Mình đang ở chặng ${i + 1}`); };
   const y = D.dung(cu < 0 ? goi : cu); if (cu < 0) VC[l.id] = goi; if (giu === null) D.nhin(y); else scrollTo({ top: giu, behavior: 'instant' });
-  if (cu >= 0 && cu !== goi && !het && C[cu].sao) { VC[l.id] = goi; save(true); D.toi(goi, chao); } else chao();
+  if (cu >= 0 && cu !== goi && !het && C[cu].sao) { VC[l.id] = goi; save(true); D.toi(goi, chao); } else chao(); baoCongThuc();
 }
 let hd = 0; addEventListener('resize', () => { clearTimeout(hd); hd = setTimeout(() => { if (BD && BD.W !== document.documentElement.clientWidth) { const ve = BD.ve; BD.thoi(); ve(); } }, 200); });

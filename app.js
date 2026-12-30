@@ -136,9 +136,9 @@ function vChoi(l) {
 
 function route() {
   KEYS = null; streak = 0; Dong?.bo(); const [id, part, sub] = location.hash.slice(1).split('-'), l = LESSONS.find(x => x.id === id);
-  const trong = l && part || id === 'tiem', b = document.body; if (trong) BD?.thoi(); b.className = [l && 'in ' + l.id, id === 'tiem' && 'in', !trong && b.classList.contains('bd') && 'bd'].filter(Boolean).join(' ');
-  if (l && S.vt !== l.id) { S.vt = l.id; save(true); } setBg(l?.id || (id === 'tiem' ? 'b45' : '')); VOICE.stop(); Music.set(part === 'choi' || id === 'tiem' ? 'choi' : 'hoc', part === 'hoc' ? .55 : 1);
-  if (id === 'tiem') vShop(); else if (!l) home(); else if (!part) vBai(l); else { const i = chang(l).findIndex(c => c.h === location.hash.slice(l.id.length + 2)); if (i >= 0) { (S.vc ??= {})[l.id] = i; save(true); } ({ nho: vNho, hoc: vHoc, tap: vTap, choi: vChoi })[part](l, sub - 1); }
+  khoiSoTay(); const trong = l && part || id === 'tiem' || id === 'sotay', b = document.body; if (trong) BD?.thoi(); b.className = [l && 'in ' + l.id, (id === 'tiem' || id === 'sotay') && 'in', !trong && b.classList.contains('bd') && 'bd'].filter(Boolean).join(' ');
+  if (l && S.vt !== l.id) { S.vt = l.id; save(true); } setBg(l?.id || (id === 'tiem' ? 'b45' : id === 'sotay' ? 'b50' : '')); VOICE.stop(); Music.set(part === 'choi' || id === 'tiem' ? 'choi' : 'hoc', part === 'hoc' ? .55 : 1);
+  if (id === 'tiem') vShop(); else if (id === 'sotay') vSoTay(); else if (!l) home(); else if (!part) vBai(l); else { const i = chang(l).findIndex(c => c.h === location.hash.slice(l.id.length + 2)); if (i >= 0) { (S.vc ??= {})[l.id] = i; save(true); } ({ nho: vNho, hoc: vHoc, tap: vTap, choi: vChoi })[part](l, sub - 1); }
   if (trong) scrollTo(0, 0); // bản đồ tự cuộn tới chỗ Mây và Bơ đứng
 }
 const mb = document.getElementById('mute'), mu = document.getElementById('music');

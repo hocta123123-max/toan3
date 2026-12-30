@@ -17,9 +17,9 @@ const VOICE = {
   // Bấm Nghe: đọc câu này và tự đọc các câu sau; bấm lần nữa thì thôi
   wire(root) { const b = root.querySelector('.say'); if (b) b.onclick = () => { this.auto = !this.auto; b.setAttribute('aria-pressed', this.auto); b.textContent = this.auto ? 'Đang đọc' : 'Nghe'; if (this.auto) this.say(loiDoc(root.querySelector('.bub'))); else this.stop(); }; },
   stop() { this.id++; this.on.forEach(s => { try { s.stop(); } catch { /* đã xong */ } }); this.on = []; try { this.t?.stop()?.catch?.(() => {}); } catch { /* chưa nói */ } try { speechSynthesis.cancel(); } catch { /* không có */ } Music.duck(false); },
-  async say(s) {
+  async say(s, xong) {
     this.stop(); const me = this.id, txt = this.text(s); if (!txt) return;
-    const end = () => { if (me === this.id) Music.duck(false); }; Music.duck(true); playback();
+    const end = () => { if (me === this.id) { Music.duck(false); xong?.(); } }; Music.duck(true); playback();
     try { if (!AC) newAC(); if (AC.state !== 'running') AC.resume()?.catch(() => {}); await this.recorded(txt, me, end); return; } catch { if (me !== this.id) return; }
     if (this.t) { try { await this.t.speak(txt, { language: 'vi', rate: .95 }); return end(); } catch (e) { if (me !== this.id) return; if (e?.code === 'not_granted') { this.t = null; return end(); } } }
     let v; try { v = speechSynthesis.getVoices().find(v => /^vi/i.test(v.lang)); } catch { /* không có */ }

@@ -339,6 +339,11 @@ em[data-s]{font-style:normal;opacity:0;transition:opacity .25s}em[data-s].sh{opa
 .theb .stct{margin-top:12px}.stds{list-style:none;margin:8px 0 0;padding:0;font-weight:800}.stds li{padding:4px 0}
 @media(max-width:640px){.nutst{right:8px;width:66px;font-size:15px;bottom:96px}.nutst svg{width:36px}.stct{padding:10px 6px}.stthe{padding:14px 12px 12px 30px}.stthe.khoa{min-height:0;display:grid;grid-template-columns:auto 1fr;gap:0 16px;padding:14px 18px;text-align:left}.khoa svg{width:32px;grid-row:span 2}.khoa h3{font-size:21px}}
 
+/* Chọn vóc dáng trong tiệm */
+.dang{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;justify-content:center;margin:12px 0 4px}.dang>b{flex-basis:100%;text-align:center;font-size:19px}
+.dang button{display:flex;align-items:center;gap:8px;min-height:76px;padding:4px 18px 4px 12px;border-radius:22px;background:var(--soft);font-size:18px;border:3px solid transparent}.dang button[aria-pressed=true]{border-color:var(--go)}.dang svg{width:58px;height:70px;overflow:visible}
+@media(max-width:400px){.dang button{padding:4px 10px 4px 8px;gap:5px;font-size:17px}.dang svg{width:48px;height:60px}}
+
 /* ---- Giao diện đội đua ---- */
 :root{--bg:light-dark(#cfe6fb,#121c33);--pan:light-dark(#fff,#1f2d4d);--soft:light-dark(#e6f1fd,#2c3d63);--ink:light-dark(#1d2b45,#e6f0ff);--hot:light-dark(#1a63c9,#8cc0ff);--go:#1a63c9;--goS:#0f3f85;--edge:light-dark(#a9c9ec,#48608f);--mint:light-dark(#cdf0dc,#1f5a45);
 --sky1:light-dark(#8fcbf7,#0f1a38);--sky2:light-dark(#e3f4ff,#2f4c86);--cl:light-dark(#fff,#3c5080);--h1:light-dark(#9fd3a0,#28506a);--h2:light-dark(#7cc389,#234563);--h3:light-dark(#a6dba0,#2b5a50);--tree:light-dark(#4fae62,#2f7a55);--tree2:light-dark(#7ccb7f,#46976a);--rock:light-dark(#a3b0c4,#36445f);--path:light-dark(#e9dfc6,#33415f);--wall:light-dark(#e4eefa,#24345a);--wall2:light-dark(#d2e1f3,#2e4170)}

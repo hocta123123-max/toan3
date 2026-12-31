@@ -2,13 +2,18 @@
 // Món đồ: [tên, chỗ mặc, giá xu, hàm vẽ(k)]; k là số đo của từng bạn: mắt (ex, ey), độ rộng thân (sx)
 const BODY = { cat: { ex: [42, 98], ey: 79, sx: 1, hs: 1.16, ns: 1.12, bs: 1, ft: [46, 94], fy: 156, fs: 1 }, capy: { ex: [31, 109], ey: 66, sx: 1.22, hs: 1.26, ns: 1.34, bs: 1.14, ft: [44, 96], fy: 157, fs: 1.08 } };
 // Khi mặc váy áo: đầu nhỏ lại một chút, đứng thẳng, đủ chỗ cho cả bộ đồ
-const tayTran = (f, v, x) => { const t = `<path d="M50 88Q35 92 28 110 25 121 33 123 41 123 44 112L55 100z" fill="${f}" stroke="${v}" stroke-width="1.200"/>`, p = `<ellipse cx="32" cy="127" rx="7.500" ry="7" fill="${f}" stroke="${v}" stroke-width="1.200"/>`, d = s => s + `<g transform="translate(140 0) scale(-1 1)">${s}</g>`; return { arm: d(t), paw: d(p) }; };
+const tayTran = (f, v, x) => { const t = `<path d="M50 88Q35 92 28 110 25 121 33 123 41 123 44 112L55 100z" fill="${f}" stroke="${v}" stroke-width="1.200"/>`, p = `<ellipse cx="32" cy="127" rx="7.500" ry="7" fill="${f}" stroke="${v}" stroke-width="1.200"/>`, d = s => s + `<g transform="translate(140 0) scale(-1 1)">${s}</g>`; return { arm: d(t), armb: d(`<path d="M50 86Q31 88 23 105 18 122 30 126 42 126 47 113L58 100z" fill="${f}" stroke="${v}" stroke-width="1.200"/>`), paw: d(p) }; };
 Object.assign(BODY.cat, tayTran('#fff', '#c7d6e8')); Object.assign(BODY.capy, tayTran('#a5713f', '#8a5a30'));
-const DUNG = { cat: { sx: 1, ft: [55, 85], fy: 156, fs: .74 }, capy: { sx: 1.12, ft: [53, 87], fy: 156, fs: .8 } };
+// Hai vóc dáng: beo (mũm mĩm, mặc định) và gon. h: cỡ đầu, sx sy: độ nở của áo váy, n: chỗ cổ, tay: chỗ cầm đồ
+const DUNG = {
+  cat: { beo: { beo: 1, h: '.89 .82', sx: 1.22, sy: .92, ft: [48, 92], fy: 156, fs: .92, n: [70, 97, .76], tay: [127, 129, .92] }, gon: { h: .72, sx: 1, sy: 1, ft: [55, 85], fy: 156, fs: .74, n: [70, 88, .62], tay: [121, 121, .9] } },
+  capy: { beo: { beo: 1, h: '.89 .82', sx: 1.3, sy: .91, ft: [47, 93], fy: 156, fs: .96, n: [70, 98, .74], tay: [132, 129, .92] }, gon: { h: .72, sx: 1.12, sy: 1, ft: [53, 87], fy: 156, fs: .8, n: [70, 88, .58], tay: [127, 121, .9] } },
+};
+const dangCua = (w, who) => DUNG[who][outfit(w).dang === 'gon' ? 'gon' : 'beo'], dangDung = w => !!WEAR[outfit(w).body] || outfit(w).dang === 'gon';
 const SLOTS = [['head', 'Mũ, nơ', '4 -30 132 92'], ['eyes', 'Kính', '14 50 112 58'], ['neck', 'Đồ đeo cổ', '14 98 112 52'], ['body', 'Váy áo', '0 74 140 88'], ['feet', 'Giày dép', '14 124 112 48'], ['back', 'Cánh, ba lô', '-44 44 228 122'], ['hand', 'Đồ cầm tay', '84 42 90 116']];
 const pair = (k, g) => k.ex.map((x, i) => `<g transform="translate(${x} ${k.ey})">${g(i)}</g>`).join('') + `<path d="M${k.ex[0] + 15} ${k.ey - 2}Q70 ${k.ey - 9} ${k.ex[1] - 15} ${k.ey - 2}" stroke="#1d2b45" stroke-width="3" fill="none"/>`;
 const wide = (sx, x0, h, y0 = 0, sy = 1) => `<g transform="translate(${x0} ${y0}) scale(${sx} ${sy}) translate(${-x0} ${-y0})">${h}</g>`;
-const fit = (k, h) => wide(k.sx, 70, h);
+const fit = (k, h) => wide(k.sx, 70, h, 156, k.sy);
 const shoes = (k, d) => k.ft.map((x, i) => `<g transform="translate(${x} ${k.fy}) scale(${k.fs * (i ? -1 : 1)} ${k.fs})">${d}</g>`).join('');
 const HP = 'M0 6C-7 0-9-3-9-6a4.500 4.500 0 0 1 9-1 4.500 4.500 0 0 1 9 1C9-3 7 0 0 6z';
 const blossom = (x, y, r, c, m = '#ffbf2e') => `<g transform="translate(${x} ${y})">${times(5, k => `<circle cx="${(r * Math.sin(k * 1.257)).toFixed(1)}" cy="${(-r * Math.cos(k * 1.257)).toFixed(1)}" r="${(r * .78).toFixed(1)}" fill="${c}"/>`).join('')}<circle r="${(r * .55).toFixed(1)}" fill="${m}"/></g>`;
@@ -51,6 +56,8 @@ const DVAY = {
   T: ['M50 106Q70 113 90 106 118 108 134 124 70 142 6 124 22 108 50 106z', [[6, 124], [70, 142], [134, 124]]],
 };
 const THAN = 'M52 80Q70 86 88 80 95 95 91 110 70 116 49 110 45 95 52 80z';
+const THANB = 'M52 80Q70 86 88 80 104 92 100 111 70 120 40 111 36 92 52 80z';
+const DVAYB = { A: 'M42 105Q70 116 98 105 121 109 123 130 123 141 119 146 70 160 21 146 17 141 17 130 19 109 42 105z', N: 'M42 105Q70 116 98 105 117 108 118 126 118 133 115 136 70 150 25 136 22 133 22 126 23 108 42 105z', B: 'M42 105Q70 116 98 105 125 107 124 130 121 147 104 148 70 156 36 148 19 147 16 130 15 107 42 105z', W: 'M42 105Q70 116 98 105 127 110 130 134 132 144 131 149 70 166 9 149 8 144 10 134 13 110 42 105z' };
 const tayAo = (o, k) => {
   const c = o.slc || o.c, m = d => d + `<g transform="translate(140 0) scale(-1 1)">${d}</g>`, t = o.sl;
   if (t === 'phong') return m(son('M52 83Q36 80 32 93 30 104 42 107 52 106 55 96z', c, o.p && !o.slc ? o.p : '<path d="M50 86Q40 92 38 105M46 84Q36 90 34 102" stroke="#2e4b6f" stroke-opacity=".18" stroke-width="1.500" fill="none"/>') + `<path d="M31 101q8 8 19 5" stroke="${o.co || '#fff'}" stroke-width="3.500" fill="none" stroke-linecap="round"/>`);
@@ -59,8 +66,9 @@ const tayAo = (o, k) => {
   if (t === 'rong') return m(son('M52 82Q36 84 22 110 24 122 36 122 48 119 55 100z', c, (o.sls || []).map((x, i) => `<path d="M${40 - i * 5} 84 ${54 - i * 5} 124h-6L${34 - i * 5} 84z" fill="${x}"/>`).join('')));
   return `<path d="M56 78 54 88M84 78 86 88" stroke="${o.b || o.c}" stroke-width="4" stroke-linecap="round"/>`;
 };
+const tayLong = (o, k) => !k.arm ? '' : k.beo && !/dai|rong/.test(o.sl) ? k.armb : k.arm; // tay áo dài thì tay nằm gọn bên trong
 function vay(k, o) { // c màu váy, b màu thân, p hoạ tiết, d dáng, lot ren lót, beo bèo giữa, tang các tầng, phu lớp váy phủ, luoi lớp voan, bao thắt lưng, nl nơ lưng, co cổ, sl tay
-  const [d, h] = DVAY[o.d || 'A'], v = h.map(([x, y], i) => [x, y + (i === 1 ? 4 : 2)]), g = (t, dy = 0) => { const a = (h[0][0] - 50) * t + 50; return [[a, 108 + (h[0][1] - 108) * t + dy], [70, 116 + (h[1][1] - 116) * t + dy], [140 - a, 108 + (h[0][1] - 108) * t + dy]]; };
+  const [dg, h] = DVAY[o.d || 'A'], d = k.beo && DVAYB[o.d || 'A'] || dg, v = h.map(([x, y], i) => [x, y + (i === 1 ? 4 : 2)]), g = (t, dy = 0) => { const a = (h[0][0] - 50) * t + 50; return [[a, 108 + (h[0][1] - 108) * t + dy], [70, 116 + (h[1][1] - 116) * t + dy], [140 - a, 108 + (h[0][1] - 108) * t + dy]]; };
   const Q = p => `M${p[0]}Q${p[1]} ${p[2]}`, nep = times(4, i => `<path d="M${[56, 65, 75, 84][i]} 113Q${[46, 60, 80, 94][i]} 130 ${[38, 57, 83, 102][i]} ${h[0][1] + 5}" stroke="#2e4b6f" stroke-opacity=".16" stroke-width="2" fill="none" stroke-linecap="round"/>`).join('');
   let s = o.sau || '';
   if (o.nl) s += `<g transform="translate(70 109)">${`<path d="M-8 0C-30-16-52-10-48 6S-22 16-8 6zM8 0C30-16 52-10 48 6S22 16 8 6z" fill="${o.nl[0]}" stroke="${o.nl[1]}" stroke-width="1.400"/>`}</g>`;
@@ -73,25 +81,25 @@ function vay(k, o) { // c màu váy, b màu thân, p hoạ tiết, d dáng, lot 
   if (o.luoi) s += `<path d="${Q(g(1))}L90 107Q70 114 50 107z" fill="${o.luoi}" opacity=".22"/><path d="${Q(g(.8))}" stroke="${o.luoi}" stroke-width="1.800" fill="none" opacity=".8"/>`;
   if (o.vien) s += `<path d="${Q(h.map(([x, y], i) => [x + [3, 0, -3][i], y - 5]))}" stroke="${o.vien}" stroke-width="3" fill="none"/>`;
   if (o.chi) s += `<path d="${Q(h.map(([x, y], i) => [x + [3, 0, -3][i], y - 5]))}" stroke="#ffe08a" stroke-width="1.300" stroke-dasharray="3 2" fill="none"/>`;
-  s += son(THAN, o.b || o.c, o.pb ?? (o.b ? '' : o.p));
+  s += son(k.beo ? THANB : THAN, o.b || o.c, o.pb ?? (o.b ? '' : o.p));
   if (o.bao) s += `<path d="M48.500 105q21.500 7 43 0v6q-21.500 7-43 0z" fill="${o.bao}" stroke="#2c4462" stroke-opacity=".25" stroke-width=".8"/>`;
-  s += (k.arm || '') + tayAo(o, k) + (o.them || '');
+  s += tayLong(o, k) + tayAo(o, k) + (o.them || '');
   if (o.co) s += `<path d="M53 80Q56 95 69 93 70 88 70 85 60 85 53 80zM87 80Q84 95 71 93 70 88 70 85 80 85 87 80z" fill="${o.co}" stroke="#54749c" stroke-opacity=".45" stroke-width="1"/>` + (o.nc === 0 ? '' : noTo(70, 92, .34, o.nl?.[0] === '#fff' ? '#f16154' : o.nl?.[0] || '#87b7f2', '#b32e22'));
   return fit(k, s);
 }
 // Áo và quần
 function quan(k, o) {
   const ong = `<g transform="translate(140 0) scale(-1 1)">`, q = son('M49 118H71L69 152Q58 156 45 152z', o.q, o.phi ? '<path d="M42 138h30v5H42z" fill="#a6caf5"/>' : '');
-  return fit(k, q + ong + q + '</g>' + son('M52 80Q70 86 88 80 96 98 99 129 70 137 41 129 44 98 52 80z', o.c, o.p) + (k.arm || '') + tayAo(o, k) + (o.them || ''));
+  return fit(k, q + ong + q + '</g>' + son(k.beo ? 'M52 80Q70 86 88 80 104 102 100 129 70 138 40 129 36 102 52 80z' : 'M52 80Q70 86 88 80 96 98 99 129 70 137 41 129 44 98 52 80z', o.c, o.p) + tayLong(o, k) + tayAo(o, k) + (o.them || ''));
 }
 function aoDai(k) {
   const ong = son('M50 120H71L70 153Q58 157 42 152z', '#fff');
   const sen = '<g transform="translate(70 136)"><path d="M0 7Q-24 6-23-9-10-8 0 7zM0 7Q24 6 23-9 10-8 0 7z" fill="#d7e7fb" stroke="#fff" stroke-width=".8"/><path d="M0 7Q-15-2-10-17 0-9 0 7zM0 7Q15-2 10-17 0-9 0 7z" fill="#ebf3fd" stroke="#a6caf5" stroke-width=".8"/><path d="M0 7Q-8-6 0-20 8-6 0 7z" fill="#fff" stroke="#a6caf5" stroke-width=".8"/></g>';
-  return fit(k, `${ong}<g transform="translate(140 0) scale(-1 1)">${ong}</g>` + son('M52 80Q70 86 88 80 95 96 91 109 100 128 103 148 70 157 37 148 40 128 49 109 45 96 52 80z', '#5f98de', '<path d="M30 140q40 17 80 0v20H30z" fill="#1a63c9"/><path d="M30 140q40 17 80 0" stroke="#ffd24a" stroke-width="2" fill="none"/>' + rac(20, () => hoaN(0, 0, 2.400, '#d7e7fb'), 40, 100, 64, 22)) + sen + (k.arm || '') + tayAo({ sl: 'dai', slc: '#5f98de', co: '#ffd24a' }) + '<path d="M58 80q12 6 24 0v7q-12 6-24 0z" fill="#ffd24a" stroke="#c98a12" stroke-width="1"/><path d="M70 87Q80 92 90 104" stroke="#ffd24a" stroke-width="2" fill="none"/><circle cx="77" cy="91" r="1.900" fill="#fff"/><circle cx="84" cy="97" r="1.900" fill="#fff"/>');
+  return fit(k, `${ong}<g transform="translate(140 0) scale(-1 1)">${ong}</g>` + son(k.beo ? 'M52 80Q70 86 88 80 102 100 103 124 105 138 104 148 70 157 36 148 35 138 37 124 38 100 52 80z' : 'M52 80Q70 86 88 80 95 96 91 109 100 128 103 148 70 157 37 148 40 128 49 109 45 96 52 80z', '#5f98de', '<path d="M30 140q40 17 80 0v20H30z" fill="#1a63c9"/><path d="M30 140q40 17 80 0" stroke="#ffd24a" stroke-width="2" fill="none"/>' + rac(20, () => hoaN(0, 0, 2.400, '#d7e7fb'), 40, 100, 64, 22)) + sen + (k.arm || '') + tayAo({ sl: 'dai', slc: '#5f98de', co: '#ffd24a' }) + '<path d="M58 80q12 6 24 0v7q-12 6-24 0z" fill="#ffd24a" stroke="#c98a12" stroke-width="1"/><path d="M70 87Q80 92 90 104" stroke="#ffd24a" stroke-width="2" fill="none"/><circle cx="77" cy="91" r="1.900" fill="#fff"/><circle cx="84" cy="97" r="1.900" fill="#fff"/>');
 }
 function kimono(k) {
   const p = rac(19, i => hoaN(0, 0, i % 2 ? 4.200 : 3, ['#fff', '#c8def9'][i % 2], '#87b7f2'), 8, 84, 130, 76), tay = son('M53 82Q36 84 26 101L17 133Q30 141 43 134L55 104z', '#b896e6', p) + '<path d="M18 131q12 7 25 1" stroke="#a6caf5" stroke-width="3" fill="none"/>';
-  return fit(k, son('M50 107H90Q99 128 101 151 70 158 39 151 41 128 50 107z', '#b896e6', p) + '<path d="M80 112Q90 132 88 153" stroke="#7d57ad" stroke-width="1.800" fill="none"/>' + son(THAN, '#b896e6', p) + '<path d="M56 80 74 103 80 98M84 80 62 104" stroke="#fff" stroke-width="6" fill="none"/><path d="M84 80 61 105" stroke="#a6caf5" stroke-width="2" fill="none"/>' + son('M47 101Q70 108 93 101L94 117Q70 124 46 117z', '#ffd95c', '<path d="M40 109q30 9 60 0" stroke="#87b7f2" stroke-width="3" fill="none"/>') + `${tay}<g transform="translate(140 0) scale(-1 1)">${tay}</g>` + (k.arm ? `<g transform="translate(0 8)">${k.paw}</g>` : '') + noTo(70, 111, .5, '#87b7f2', '#1a63c9'));
+  return fit(k, son('M46 107H94Q103 128 103 151 70 158 37 151 37 128 46 107z', '#b896e6', p) + '<path d="M80 112Q90 132 88 153" stroke="#7d57ad" stroke-width="1.800" fill="none"/>' + son(k.beo ? THANB : THAN, '#b896e6', p) + '<path d="M56 80 74 103 80 98M84 80 62 104" stroke="#fff" stroke-width="6" fill="none"/><path d="M84 80 61 105" stroke="#a6caf5" stroke-width="2" fill="none"/>' + son('M47 101Q70 108 93 101L94 117Q70 124 46 117z', '#ffd95c', '<path d="M40 109q30 9 60 0" stroke="#87b7f2" stroke-width="3" fill="none"/>') + `${tay}<g transform="translate(140 0) scale(-1 1)">${tay}</g>` + (k.arm ? `<g transform="translate(0 8)">${k.paw}</g>` : '') + noTo(70, 111, .5, '#87b7f2', '#1a63c9'));
 }
 const WEAR = {
   // Mũ, nơ (năm món đầu tiên là quà của năm trò chơi)
@@ -209,8 +217,8 @@ const WEAR = {
 const outfit = w => typeof w === 'string' ? (WEAR[w] ? { [WEAR[w][1]]: w } : {}) : w || {};
 const drawWear = (w, slot, who) => {
   const o = outfit(w), id = o[slot]; if (!id || !WEAR[id]) return '';
-  const dung = !!WEAR[o.body], k = dung ? { ...BODY[who], ...DUNG[who] } : BODY[who], h = WEAR[id][3](k), v = (x, y, s, x0, y0) => (dung ? g => `<g transform="translate(${x} ${y}) scale(${s}) translate(${-x0} ${-y0})">${g}</g>` : g => g);
-  return slot === 'head' ? wide(k.hs, 70, h, 42, k.hs) : slot === 'neck' ? v(70, 88, who === 'cat' ? .62 : .58, 70, 112)(wide(k.ns, 70, h, 110, 1.08)) : slot === 'back' ? v(70, 100, .94, 70, 112)(wide(k.bs, 70, h)) : slot === 'hand' ? v(who === 'cat' ? 121 : 127, 121, .9, 120, 138)(wide(1.18, 112, h, 140, 1.18)) : h;
+  const dung = dangDung(w), D = dangCua(w, who), k = dung ? { ...BODY[who], ...D } : BODY[who], h = WEAR[id][3](k), v = (x, y, s, x0, y0) => (dung ? g => `<g transform="translate(${x} ${y}) scale(${s}) translate(${-x0} ${-y0})">${g}</g>` : g => g);
+  return slot === 'head' ? wide(k.hs, 70, h, 42, k.hs) : slot === 'neck' ? v(...D.n, 70, 112)(wide(k.ns, 70, h, 110, 1.08)) : slot === 'back' ? v(70, 100, .94, 70, 112)(wide(k.bs, 70, h)) : slot === 'hand' ? v(...D.tay, 120, 138)(wide(1.18, 112, h, 140, 1.18)) : h;
 };
 const itemPic = id => `<svg viewBox="${SLOTS.find(s => s[0] === WEAR[id][1])[2]}" aria-hidden="true">${WEAR[id][3]({ ...BODY.cat, arm: '', paw: '' })}</svg>`;
 
@@ -230,16 +238,18 @@ function vShop() {
     p.innerHTML = `<div class="shead">${coins()}<p>Mỗi câu đúng ngay lần đầu được 1 xu. Mỗi sao trong trò chơi được 3 xu.</p></div>
     <div class="stage room">${roomArt()}<button type="button" class="mod" data-who="cat" aria-pressed="${who === 'cat'}">${cat('mung', look('cat'))}<b>Mây</b></button><button type="button" class="mod" data-who="capy" aria-pressed="${who === 'capy'}">${capy('mung', look('capy'))}<b>Bơ</b></button></div>
     <div class="buy" aria-live="polite">${probe ? `<b>${NAME[who]} đang thử: ${WEAR[probe][0]}</b>${S.xu >= WEAR[probe][2] ? `<button type="button" class="go" id="buy">Đổi ${WEAR[probe][2]} xu</button>` : `<span>Cần thêm ${WEAR[probe][2] - S.xu} xu nữa</span>`}<button type="button" class="ghostb" id="drop">Bỏ thử</button>` : `<b>Đang chọn đồ cho ${NAME[who]}</b><button type="button" class="ghostb" id="mix">Phối ngẫu nhiên</button><button type="button" class="ghostb" id="off">Cất hết đồ</button><button type="button" class="ghostb" id="show">Lên sàn diễn</button>`}</div>
+    <div class="dang" role="group" aria-label="Vóc dáng của ${NAME[who]}"><b>Vóc dáng của ${NAME[who]}</b>${[['beo', 'Mũm mĩm'], ['gon', 'Thon gọn']].map(([d, t]) => { const { body, head } = look(who), x = { body, head }; return `<button type="button" data-dang="${d}" aria-pressed="${(S.fit[who].dang === 'gon') === (d === 'gon')}">${(who === 'cat' ? cat : capy)('mung', d === 'gon' ? { ...x, dang: d } : x)}<span>${t}</span></button>`; }).join('')}</div>
     <div class="tabs">${SLOTS.map(([k, t]) => `<button type="button" data-slot="${k}" aria-pressed="${k === slot}">${t}</button>`).join('')}</div>
     <div class="items">${list.map(id => { const own = S.own.includes(id), g = !own && gift(id), on = own && S.fit[who][slot] === id; return `<button type="button" data-w="${id}" ${g ? 'disabled' : ''} aria-pressed="${on || probe === id}">${itemPic(id)}<span>${WEAR[id][0]}</span><em>${on ? 'Đang mặc' : own ? 'Đã có' : g ? `Quà bài ${g.so}` : `${coin}${WEAR[id][2]} xu`}</em></button>`; }).join('')}</div>`;
     const on = (s, h) => { const b = p.querySelector(s); if (b) b.onclick = h; };
     const redraw = () => { save(); const y = scrollY; draw(); scrollTo(0, y); };
     p.querySelectorAll('[data-who]').forEach(b => b.onclick = () => { who = b.dataset.who; probe = null; redraw(); });
+    p.querySelectorAll('[data-dang]').forEach(b => b.onclick = () => { if (b.dataset.dang === 'gon') S.fit[who].dang = 'gon'; else delete S.fit[who].dang; snd('ok'); redraw(); });
     p.querySelectorAll('[data-slot]').forEach(b => b.onclick = () => { slot = b.dataset.slot; probe = null; redraw(); });
     p.querySelectorAll('[data-w]').forEach(b => b.onclick = () => { const id = b.dataset.w; snd('tap'); if (S.own.includes(id)) { probe = null; if (S.fit[who][slot] === id) delete S.fit[who][slot]; else S.fit[who][slot] = id; } else probe = probe === id ? null : id; redraw(); });
     on('#buy', () => { const id = probe; if (S.xu < WEAR[id][2] || S.own.includes(id)) return; S.xu -= WEAR[id][2]; S.own.push(id); S.fit[who][slot] = id; probe = null; redraw(); snd('end'); burst(p.querySelector(`[data-who="${who}"]`), 20); });
     on('#drop', () => { probe = null; redraw(); });
-    on('#off', () => { S.fit[who] = {}; redraw(); });
+    on('#off', () => { S.fit[who] = S.fit[who].dang ? { dang: 'gon' } : {}; redraw(); });
     on('#mix', () => { for (const [k] of SLOTS) { const o = S.own.filter(id => WEAR[id][1] === k); if (o.length) S.fit[who][k] = pick(o); } snd('ok'); redraw(); burst(p.querySelector(`[data-who="${who}"]`)); });
     on('#show', () => { const r = p.querySelector('.room'); if (r.classList.contains('strut')) return; r.classList.add('strut'); snd('end'); fireworks(); hearts(); setTimeout(() => r.classList.remove('strut'), 5200); });
   };

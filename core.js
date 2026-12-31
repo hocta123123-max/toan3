@@ -69,7 +69,7 @@ const tiles = a => `<div class="tiles">${a.map(x => `<span>${x}</span>`).join(''
 
 // ---- Nhân vật ----
 const HEART = 'M12 21C4 15 1 11 1 7a5.500 5.500 0 0 1 11-1.500A5.500 5.500 0 0 1 23 7c0 4-3 8-11 14z';
-const heart = on => svg(24, 24, `<path d="${HEART}" fill="${on ? 'var(--hot)' : 'none'}" stroke="var(--hot)" stroke-width="2"/>`, 'heart');
+const heart = on => svg(24, 24, `<path d="${window.TRAI ? 'M14 1 4 14h7l-2 9L20 9h-7z' : HEART}" fill="${on ? window.TRAI ? '#ffc21f' : 'var(--hot)' : 'none'}" stroke="${window.TRAI ? '#e08a00' : 'var(--hot)'}" stroke-width="2"/>`, 'heart');
 const star = on => svg(24, 24, `<path d="M12 1.500l3.200 6.800 7.300.9-5.400 5.100 1.400 7.400L12 18.100l-6.500 3.600 1.400-7.400L1.500 9.200l7.300-.9z" fill="${on ? '#ffbf2e' : 'none'}" stroke="${on ? '#c98200' : 'currentColor'}" stroke-width="1.500" stroke-linejoin="round"/>`, 'star');
 const stars = n => `<span class="stars" role="img" aria-label="${n} trên 3 sao">${times(3, i => star(i < n)).join('')}</span>`;
 // Mèo Mây: mèo trắng mũm mĩm, má phính, có mảng lông đào và xám

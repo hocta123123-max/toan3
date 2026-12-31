@@ -102,12 +102,12 @@ function veBai(l, m) {
 
 let BD = null; // bản đồ đang mở
 // Mây và Bơ đi trên đường của bản đồ đang mở
-const DOI = () => `<div class="doi" aria-hidden="true"><p class="noi"></p>${cat('mung')}${capy('mung')}</div>`;
+const DOI = () => `<div class="doi" aria-hidden="true"><p class="noi"></p>${window.DI?.() || cat('mung') + capy('mung')}</div>`;
 function diDuong(khung, m, den, ve) {
   const doi = khung.querySelector('.doi'), noi = khung.querySelector('.noi'), $p = d => { const p = document.createElementNS('http://www.w3.org/2000/svg', 'path'); p.setAttribute('d', d); return p; };
   const duong = $p(m.d), dai = m.den.map(d => $p(d).getTotalLength()); khung.querySelector('.dgx').setAttribute('d', m.den[den]);
   let hen = 0, cho = 0, raf = 0, theo = false;
-  const dat = s => { const q = duong.getPointAtLength(s); cho = s; doi.style.left = q.x + 'px'; doi.style.top = q.y + 'px'; return q; };
+  const dat = s => { const q = duong.getPointAtLength(s), dx = q.x - (parseFloat(doi.style.left) || q.x); if (Math.abs(dx) > .4 && s !== cho) doi.classList.toggle('lui', dx < 0); cho = s; doi.style.left = q.x + 'px'; doi.style.top = q.y + 'px'; return q; };
   const nhin = y => scrollTo({ top: khung.offsetTop + y - innerHeight * .56, behavior: 'instant' });
   const loi = t => { noi.textContent = t; noi.hidden = !t; clearTimeout(hen); if (t) hen = setTimeout(() => { noi.hidden = true; }, 9000); const r = noi.offsetWidth / 2, x = parseFloat(doi.style.left); noi.style.setProperty('--l', Math.max(r + 8 - x, Math.min(0, m.W - 8 - r - x)) + 'px'); };
   const o = { di: false, loi, nhin, dung: i => dat(dai[i]).y,
@@ -139,9 +139,9 @@ function home() {
   ${m.bien.map(b => `<h2 class="bbien" style="top:${b.y}px"><small>Chủ đề ${b.cd}</small>${nb(b.ten)}</h2>`).join('')}
   ${m.N.map(({ l, x, y }) => { const [a, b] = tongSao(l), tt = st(l.id).game ? 'xong' : l === goi ? 'goi' : daHoc(l) ? 'do' : 'xa'; return nutChang(l.so, tt, x, y, Math.round(a / b * 100), l.id, `Bài ${l.so}. ${l.ten}. ${a} trên ${b} sao. ${{ xong: 'Đã xong', goi: 'Bài nên học tiếp', do: 'Đang học dở', xa: 'Chưa học' }[tt]}`, a ? nhanSao(a, b) : '', l.ten); }).join('')}
   ${DOI()}
-  <div class="bduoi"><button type="button" class="go" data-di="${goi.id}">${xongHet ? 'Ôn lại' : daHoc(goi) || goi !== LESSONS[0] ? 'Học tiếp' : 'Bắt đầu'} bài ${goi.so}</button><a class="ghostb" href="#tiem">${coin}<b>${S.xu}</b><span>Tiệm</span></a><button type="button" class="ghostb" id="xemst">Sticker</button></div></section>${nutSoTay()}
+  <div class="bduoi"><button type="button" class="go" data-di="${goi.id}">${xongHet ? 'Ôn lại' : daHoc(goi) || goi !== LESSONS[0] ? 'Học tiếp' : 'Bắt đầu'} bài ${goi.so}</button><a class="ghostb" href="#tiem">${coin}<b>${S.xu}</b><span>${window.TRAI ? 'Ga-ra' : 'Tiệm'}</span></a><button type="button" class="ghostb" id="xemst">Sticker</button></div></section>${nutSoTay()}
   <section class="band album"><h2>Bộ sưu tập sticker</h2><p>${S.stk < STICK.length ? `Bạn có ${S.stk} trên ${STICK.length} sticker. Đúng ngay lần đầu thêm ${EVERY - S.pts % EVERY} câu nữa là có sticker mới. Chơi xong mỗi trò cũng được tặng một cái.` : 'Bạn đã sưu tập đủ tất cả sticker!'}</p><div class="stks">${STICK.map((x, i) => i < S.stk ? `<figure>${sticker(i)}<figcaption>${x[0]}</figcaption></figure>` : '<figure class="lock"><span>?</span></figure>').join('')}</div></section>
-  <section class="band ward"><div class="me">${cat('mung')}${capy('mung')}</div><div><h2>Tiệm thời trang</h2><p>Dùng xu để đổi váy áo, mũ, kính và cánh cho Mây và Bơ. Bạn đã có ${S.own.length} trên ${Object.keys(WEAR).length} món.</p><div class="row left0">${coins()}<a class="go" href="#tiem">Vào tiệm</a></div></div></section><p class="cre">Giọng đọc: Piper, giọng VAIS1000 (CC BY 4.0)</p>`;
+  <section class="band ward"><div class="me">${window.DI?.() || cat('mung') + capy('mung')}</div><div>${window.TRAI ? `<h2>Ga-ra xe</h2><p>Dùng xu để đổi xe, tàu và các bạn khổng lồ cho Mây và Bơ lái. Bạn đã có ${TATCA.filter(coMon).length} trên ${TATCA.length} món.</p>` : `<h2>Tiệm thời trang</h2><p>Dùng xu để đổi váy áo, mũ, kính và cánh cho Mây và Bơ. Bạn đã có ${S.own.length} trên ${Object.keys(WEAR).length} món.</p>`}<div class="row left0">${coins()}<a class="go" href="#tiem">${window.TRAI ? 'Vào ga-ra' : 'Vào tiệm'}</a></div></div></section><p class="cre">Giọng đọc: Piper, giọng VAIS1000 (CC BY 4.0)</p>`;
   const khung = main.querySelector('.bando'), D = diDuong(khung, m, xongHet ? m.N.length - 1 : at(goi.id), home);
   const vao = id => { S.vt = id; save(true); D.toi(at(id), () => { location.hash = id; }, true); };
   // Thẻ của một bài. Nhảy qua bài chưa xong thì hỏi lại trước

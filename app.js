@@ -12,7 +12,7 @@ const GOP = { b45: [1, 0, 0, 1, 0, 1, 1, 2, 2], b46: [0, 0, 0, 1, 1, 1, 2, 2, 2]
 for (const [id, x] of Object.entries(S.b)) if (!x.d2) { x.d2 = {}; [0, 1, 2].forEach(g => { const v = (GOP[id] || []).flatMap((k, i) => k === g ? [x.dang?.[i] || 0] : []); if (v.length) x.d2[g] = Math.ceil(v.reduce((a, b) => a + b, 0) / v.length); }); delete x.dang; }
 // Nhớ các câu gần đây để lượt sau ra câu khác
 window.SEEN = S.seen; window.onAsk = k => { S.seen.push(k); if (S.seen.length > 400) S.seen.shift(); };
-MUTE = S.mute; window.WORN = w => S.fit[w];
+MUTE = S.mute; window.WORN = w => window.TRAI ? KHAN[w] : S.fit[w];
 const st = id => S.b[id] ??= { nho: 0, hoc: 0, d2: {}, game: 0 };
 const main = document.getElementById('app');
 // Chuỗi câu đúng và sticker: cứ 6 câu đúng ngay lần đầu được một sticker mới
@@ -57,7 +57,7 @@ function run(p, gens, retry, end, onEach) {
   const go = () => {
     let q; while (at < list.length && !(q = fresh(list[at].g, had))) list.splice(at, 1);
     if (at === list.length) { save(); return end(right, gens.length); }
-    p.innerHTML = `<div class="walk">${worldSvg(location.hash.slice(1, 4), '0 440 1200 260', 'walkart', 'xMidYMax slice')}<span class="goal">${heart(1)}</span><span class="walker" style="left:${at / list.length * 86}%">${cat()}</span></div><div class="prog" role="img" aria-label="Câu ${at + 1} trên ${list.length}">${list.map((x, i) => `<i class="${i < at ? (x.ok ? 'ok' : 'no') : i === at ? 'cur' : ''}"></i>`).join('')}</div><p class="nth">Câu ${at + 1} trên ${list.length}${list[at].k ? ', làm lại một câu tương tự' : ''}</p><div class="qh"></div>`;
+    p.innerHTML = `<div class="walk">${worldSvg(location.hash.slice(1, 4), '0 440 1200 260', 'walkart', 'xMidYMax slice')}<span class="goal">${heart(1)}</span><span class="walker" style="left:${at / list.length * 86}%">${window.DI?.() || cat()}</span></div><div class="prog" role="img" aria-label="Câu ${at + 1} trên ${list.length}">${list.map((x, i) => `<i class="${i < at ? (x.ok ? 'ok' : 'no') : i === at ? 'cur' : ''}"></i>`).join('')}</div><p class="nth">Câu ${at + 1} trên ${list.length}${list[at].k ? ', làm lại một câu tương tự' : ''}</p><div class="qh"></div>`;
     p.querySelector('.qh').addEventListener('right', () => { const w = p.querySelector('.walker'); w.style.left = (at + 1) / list.length * 86 + '%'; w.classList.add('hop'); });
     renderQ(p.querySelector('.qh'), q, ok => { const c = list[at]; c.ok = ok; if (ok && !c.k) right++; if (!c.k) { onEach?.(c.i, ok); Dong?.cau(ok); } if (!ok && c.k < retry) list.push({ ...c, k: c.k + 1 }); at++; go(); scrollTo({ top: 0 }); }, at === list.length - 1 ? 'Tiếp tục' : 'Câu tiếp theo');
   };
@@ -129,8 +129,8 @@ function vChoi(l) {
   const s = st(l.id), p = shell(l, 'choi', `<div class="act intro">${worldSvg(l.id, '0 200 1200 600', 'actart', 'xMidYMax slice')}<div class="prop"><h2>${l.game.ten}</h2>${COVER[l.id]()}${stars(s.game)}</div><div class="talk">${l.so % 2 ? capy('mung') : cat('mung')}<p class="bub"></p>${VOICE.btn()}</div></div><div class="row"><button type="button" class="go bigo">Chơi</button></div>`); p.classList.add('tale'); bubble(p.querySelector('.bub'), l.game.loi); VOICE.wire(p);
   p.querySelector('.go').onclick = () => { p.classList.add('play', 'tale'); Dong?.bat(l, 'Trò chơi: ' + l.game.ten); l.game.run(p, (n, msg) => {
     Dong?.ket({ dung: '', tong: '', phut: '', ghi: `${n} sao` });
-    const first = !s.game; s.game = Math.max(s.game, n); const xu = n * 3; S.xu += xu; if (!S.own.includes(l.wear)) { S.own.push(l.wear); S.fit.cat[WEAR[l.wear][1]] = l.wear; } save(); giveSticker(); snd('end'); hearts(); if (n === 3) fireworks();
-    const q = shell(l, 'choi', `<div class="end">${cat('mung')}<h2>${msg || ['', 'Bạn đã hoàn thành!', 'Giỏi lắm!', 'Xuất sắc!'][n]}</h2>${stars(n)}<p class="plus big1">${coin}+${xu} xu</p><p>${first ? `Mây được tặng ${WEAR[l.wear][0].toLowerCase()} và đang mặc thử.` : n < 3 ? 'Sai ít hơn 2 lần sẽ được 3 sao.' : 'Bạn đạt đủ 3 sao.'}</p><div class="row"><a class="go" href="#${chang(l).some(c => !c.sao) ? l.id : 'home'}">Đi tiếp</a><button type="button" class="ghostb" id="ag">Chơi lại</button><a class="ghostb" href="#tiem">Tiệm thời trang</a></div></div>`);
+    const first = !s.game; s.game = Math.max(s.game, n); const xu = n * 3; S.xu += xu; const qua = window.TANG?.(l) || `Mây được tặng ${WEAR[l.wear][0].toLowerCase()} và đang mặc thử.`; if (!window.TANG && !S.own.includes(l.wear)) { S.own.push(l.wear); S.fit.cat[WEAR[l.wear][1]] = l.wear; } save(); giveSticker(); snd('end'); hearts(); if (n === 3) fireworks();
+    const q = shell(l, 'choi', `<div class="end">${cat('mung')}<h2>${msg || ['', 'Bạn đã hoàn thành!', 'Giỏi lắm!', 'Xuất sắc!'][n]}</h2>${stars(n)}<p class="plus big1">${coin}+${xu} xu</p><p>${first ? qua : n < 3 ? 'Sai ít hơn 2 lần sẽ được 3 sao.' : 'Bạn đạt đủ 3 sao.'}</p><div class="row"><a class="go" href="#${chang(l).some(c => !c.sao) ? l.id : 'home'}">Đi tiếp</a><button type="button" class="ghostb" id="ag">Chơi lại</button><a class="ghostb" href="#tiem">${window.TRAI ? 'Ga-ra xe' : 'Tiệm thời trang'}</a></div></div>`);
     q.querySelector('#ag').onclick = () => vChoi(l); }); };
 }
 
@@ -138,7 +138,7 @@ function route() {
   KEYS = null; streak = 0; Dong?.bo(); const [id, part, sub] = location.hash.slice(1).split('-'), l = LESSONS.find(x => x.id === id);
   khoiSoTay(); const trong = l && part || id === 'tiem' || id === 'sotay', b = document.body; if (trong) BD?.thoi(); b.className = [l && 'in ' + l.id, (id === 'tiem' || id === 'sotay') && 'in', !trong && b.classList.contains('bd') && 'bd'].filter(Boolean).join(' ');
   if (l && S.vt !== l.id) { S.vt = l.id; save(true); } setBg(l?.id || (id === 'tiem' ? 'b45' : id === 'sotay' ? 'b50' : '')); VOICE.stop(); Music.set(part === 'choi' || id === 'tiem' ? 'choi' : 'hoc', part === 'hoc' ? .55 : 1);
-  if (id === 'tiem') vShop(); else if (id === 'sotay') vSoTay(); else if (!l) home(); else if (!part) vBai(l); else { const i = chang(l).findIndex(c => c.h === location.hash.slice(l.id.length + 2)); if (i >= 0) { (S.vc ??= {})[l.id] = i; save(true); } ({ nho: vNho, hoc: vHoc, tap: vTap, choi: vChoi })[part](l, sub - 1); }
+  if (id === 'tiem') window.TRAI ? vXuong() : vShop(); else if (id === 'sotay') vSoTay(); else if (!l) home(); else if (!part) vBai(l); else { const i = chang(l).findIndex(c => c.h === location.hash.slice(l.id.length + 2)); if (i >= 0) { (S.vc ??= {})[l.id] = i; save(true); } ({ nho: vNho, hoc: vHoc, tap: vTap, choi: vChoi })[part](l, sub - 1); }
   if (trong) scrollTo(0, 0); // bản đồ tự cuộn tới chỗ Mây và Bơ đứng
 }
 const mb = document.getElementById('mute'), mu = document.getElementById('music');

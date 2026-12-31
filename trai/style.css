@@ -344,12 +344,12 @@ em[data-s]{font-style:normal;opacity:0;transition:opacity .25s}em[data-s].sh{opa
 --sky1:light-dark(#8fcbf7,#0f1a38);--sky2:light-dark(#e3f4ff,#2f4c86);--cl:light-dark(#fff,#3c5080);--h1:light-dark(#9fd3a0,#28506a);--h2:light-dark(#7cc389,#234563);--h3:light-dark(#a6dba0,#2b5a50);--tree:light-dark(#4fae62,#2f7a55);--tree2:light-dark(#7ccb7f,#46976a);--rock:light-dark(#a3b0c4,#36445f);--path:light-dark(#e9dfc6,#33415f);--wall:light-dark(#e4eefa,#24345a);--wall2:light-dark(#d2e1f3,#2e4170)}
 .dg1{stroke:light-dark(#39465f,#0b1222);stroke-width:46}.dg2{stroke:light-dark(#5b6a86,#3a4867);stroke-width:36}.dg3{stroke:#fff;stroke-width:4;stroke-dasharray:16 18;stroke-linecap:butt}.dgx{stroke:#ffc21f;stroke-width:6;stroke-dasharray:16 18;stroke-linecap:butt}
 .xe{display:block;overflow:visible}
-.doi .xe{position:absolute;bottom:20px;left:-76px;width:152px;max-width:none}.doi.lui .xe{transform:scaleX(-1)}.doi.buoc .xe{animation:none}.doi.buoc .lan,.xe.chay .lan,.hop .lan{animation:lan .5s linear infinite}@keyframes lan{to{transform:rotate(360deg)}}
+.doi .xe{position:absolute;bottom:20px;left:-92px;width:186px;max-width:none}.doi.lui .xe{transform:scaleX(-1)}.doi.buoc .xe{animation:none}.doi.buoc .lan,.xe.chay .lan,.hop .lan{animation:lan .5s linear infinite}@keyframes lan{to{transform:rotate(360deg)}}
 .noi{bottom:116px}
 .nhay{animation:nhayd .8s steps(2) infinite}.n2{animation-delay:-.4s}@keyframes nhayd{50%{opacity:.35}}.lua{animation:lua .25s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:right center}@keyframes lua{to{transform:scaleX(.8)}}.x-rong .lua{transform-origin:left}
 .quay{animation:quay .16s linear infinite alternate;transform-box:fill-box;transform-origin:center}@keyframes quay{to{transform:scaleY(.25)}}.quayn{animation:quayn .16s linear infinite alternate;transform-box:fill-box;transform-origin:center}@keyframes quayn{to{transform:scaleX(.3)}}
-.walker .xe{width:112px}.walker{bottom:2px;margin-left:-6px}.ward .me .xe{width:clamp(220px,30vw,320px)}
-.gara .garar{align-items:flex-end;padding-bottom:22px}.garar .to{position:relative;width:min(84%,430px)}.garar .to.chay{animation:chayd 3s ease-in-out}@keyframes chayd{0%{transform:none}10%{transform:translateX(-4%) rotate(-2deg)}40%{transform:translateX(160%)}40.1%{transform:translateX(-170%)}85%{transform:translateX(3%)}100%{transform:none}}
+.walker .xe{width:136px}.walker{bottom:2px;margin-left:-6px}.ward .me .xe{width:clamp(250px,34vw,380px)}
+.gara .garar{align-items:flex-end;padding-bottom:22px}.garar .to{position:relative;width:min(100%,540px)}.garar .to.chay{animation:chayd 3s ease-in-out}@keyframes chayd{0%{transform:none}10%{transform:translateX(-4%) rotate(-2deg)}40%{transform:translateX(160%)}40.1%{transform:translateX(-170%)}85%{transform:translateX(3%)}100%{transform:none}}
 .tiem .items .xe{width:100%!important;max-width:150px;height:auto!important;margin:4px auto 6px!important}.tiem .items .mon{height:96px!important;width:96px!important}.items button:disabled svg{filter:grayscale(1);opacity:.45}
-@media(max-width:620px){.doi .xe{width:132px;left:-66px}.walker .xe{width:92px}.gara .garar{height:240px}}
+@media(max-width:620px){.doi .xe{width:158px;left:-79px}.walker .xe{width:112px}.gara .garar{height:240px}}
 @media(prefers-reduced-motion:reduce){.nhay,.lua,.quay,.quayn{animation:none}}

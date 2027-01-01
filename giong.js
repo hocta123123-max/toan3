@@ -3,6 +3,7 @@
 // giong/muc-luc.json: tên gói -> danh sách [lời, số byte], các đoạn MP3 nằm nối nhau trong giong/<gói>.mp3.
 // Nếu không tải được thì dùng giọng Claude của trang, rồi đến giọng tiếng Việt của máy.
 const VOICE = {
+  ban: '?g=2', // đổi số này mỗi lần thu lại giọng, để máy không ghép mục lục mới với tệp tiếng cũ
   t: null, id: 0, auto: false, on: [], idx: null, packs: {}, bufs: new Map(),
   // chữ để đọc: số, đơn vị, dấu và số La Mã đổi thành lời. num(n) cho biết cách viết một số thành lời
   text(s, num = n => n <= 10000 ? readNum(n) || 'không' : String(n)) {
@@ -29,7 +30,7 @@ const VOICE = {
   // tải một tệp một lần; hỏng thì lần sau tải lại
   load(k, u, how) { return this.packs[k] ??= fetch(u).then(r => { if (!r.ok) throw Error(u); return r[how](); }).catch(e => { delete this.packs[k]; throw e; }); },
   async index() {
-    if (this.idx) return this.idx; const j = await this.load('*', 'giong/muc-luc.json', 'json'), m = new Map();
+    if (this.idx) return this.idx; const j = await this.load('*', 'giong/muc-luc.json' + this.ban, 'json'), m = new Map();
     for (const [p, L] of Object.entries(j)) { let at = 0; for (const [k, n] of L) { m.set(k, [p, at, n]); at += n; } }
     return this.idx = m;
   },
@@ -43,7 +44,7 @@ const VOICE = {
     return out;
   },
   async clip(k, m) {
-    if (this.bufs.has(k)) return this.bufs.get(k); const [p, at, n] = m.get(k), all = await this.load(p, `giong/${p}.mp3`, 'arrayBuffer');
+    if (this.bufs.has(k)) return this.bufs.get(k); const [p, at, n] = m.get(k), all = await this.load(p, `giong/${p}.mp3${this.ban}`, 'arrayBuffer');
     const b = await new Promise((ok, no) => { const r = AC.decodeAudioData(all.slice(at, at + n), ok, no); r?.catch?.(no); }), d = b.getChannelData(0);
     let x = 0, y = d.length - 1; while (x < y && Math.abs(d[x]) < .005) x++; while (y > x && Math.abs(d[y]) < .005) y--; // bỏ khoảng lặng do nén
     const c = { b, x: Math.max(0, x / b.sampleRate - .012), n: (y - x) / b.sampleRate + .04 }; if (this.bufs.size > 400) this.bufs.clear(); this.bufs.set(k, c); return c;
